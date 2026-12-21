@@ -28,18 +28,21 @@ Demo of 06/11/2026
 </p>
 
 
-## Main take-aways of the data (State of 20.08.2026)
+## Main take-aways of the data (State of 20.12.2026)
 
-**Germany is the biggest market.** 3,133 of 3,625 postings are German - 86.4%, against 6.2% Austrian and 7.3% Swiss. The blue and green clusters on the map are Vienna, Graz, Linz, Innsbruck and the Zurich-Bern-Geneva line, and that is close to all of them. Any single-country claim about AT or CH rests on a few dozen adverts per family.
- 
-**Hiring is concentrated in a handful of cities.** Berlin (422) and Munich (344) are 21% of DACH between them; the top five are 36%. The rest is spread across 250-odd cities - the scatter of small bubbles through the Rhine-Ruhr and the south - most of them carrying single-digit counts.
- 
-**Speed varies more by city than by role.** Düsseldorf clears in 48 days and Munich in 49, while Frankfurt sits at 80, Zurich at 104 and Vienna at 105. The two non-German capitals are the slowest markets on the board, at more than twice Munich's pace, and the red figures in the "Avg days" column are where that shows.
- 
-**Berlin and Munich are where AI hiring is the most prominent.** 37% of Berlin's postings and 42% of Munich's are AI-related roles, against 19% in Hamburg and 13% in Düsseldorf. Berlin is also the most international: 58.5% of its postings are in English, versus 14.9% in Düsseldorf.
+**Germany is the biggest market.** 3,071 of 3,566 listings are German - 86.1%, against 9.5% Swiss (337) and 4.4% Austrian (158). Austria and Switzerland only have a few dozen listings per role at most, so read single-country claims about them with care.
+
+**Hiring is concentrated in a handful of cities.** Berlin (375) and Munich (286) hold 18.5% of all listings, and the top five, with Hamburg, Frankfurt and Cologne, hold 32%. The rest is spread across 220 other places, most of them with fewer than ten listings. About a quarter of all listings name no city at all.
+
+**Vienna's listings are the oldest, Düsseldorf's the freshest.** Among cities with at least 50 listings, half of Vienna's have been online for more than a month (median 33.5 days), against 5 days in Düsseldorf and 9 in Zurich. This is the age of listings that are still online, not the time it takes to fill a job.
+
+**Zurich and Munich lead on AI.** 49% of Zurich's listings and 48% of Munich's are AI roles, followed by Vienna (39%) and Berlin (35%). Düsseldorf is at 17%. Zurich is also the most international: 59% of its listings are in English, against 48% in Berlin and 8% in Düsseldorf.
+
+**Hardly anyone advertises for juniors.** Only 97 listings (2.7%) have a junior label in the title: 91 in Germany, 5 in Switzerland and 1 in Austria. Jobs without a level in the title count as mid, so some of those may be open to juniors too.
+
+*These figures count listings, not unique jobs. The same job posted in several cities counts several times: the 3,566 listings come down to 2,523 unique combinations of title and employer.*
 
 
- 
 ## Scope: what counts as a AI/Data job
 
 **Data:** data engineer, data analyst, data scientist, data architect, analytics engineer, DWH / ETL, data governance, data consultant, BI developer.
