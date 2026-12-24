@@ -8,7 +8,7 @@ SKILLS = {
                                                  r"\btypescript\b"]},
  "php":         {"cat": "language",   "aliases": [r"\bphp\b"]},
  "r_lang":      {"cat": "language",   "aliases": [
-                                                 r"(?<=[ ,/(])r(?=[ ,/)])"]},
+                                                 r"(?:^|(?<=[ ,/(]))r(?=[ ,/)]|$)"]},
 
  # processing
  "spark":       {"cat": "processing", "aliases": [r"\bapache spark\b",
