@@ -10469,7 +10469,7 @@
   "country": "de",
   "role_family": "ai engineer",
   "seniority": "senior",
-  "n": 3
+  "n": 4
  },
  {
   "created_date": "2026-08-24T00:00:00.000",
@@ -10490,7 +10490,7 @@
   "country": "ch",
   "role_family": "data analyst",
   "seniority": "mid",
-  "n": 3
+  "n": 4
  },
  {
   "created_date": "2026-08-24T00:00:00.000",
@@ -11246,7 +11246,7 @@
   "country": "de",
   "role_family": "data scientist",
   "seniority": "senior",
-  "n": 6
+  "n": 7
  },
  {
   "created_date": "2026-08-27T00:00:00.000",
@@ -22348,7 +22348,7 @@
   "country": "de",
   "role_family": "data engineer",
   "seniority": "mid",
-  "n": 10
+  "n": 11
  },
  {
   "created_date": "2026-10-16T00:00:00.000",
@@ -29425,7 +29425,7 @@
   "country": "at",
   "role_family": "data scientist",
   "seniority": "senior",
-  "n": 2
+  "n": 3
  },
  {
   "created_date": "2026-11-18T00:00:00.000",
@@ -32498,7 +32498,7 @@
   "country": "de",
   "role_family": "genai / llm",
   "seniority": "mid",
-  "n": 2
+  "n": 3
  },
  {
   "created_date": "2026-12-02T00:00:00.000",
@@ -34122,7 +34122,7 @@
   "country": "de",
   "role_family": "bi developer",
   "seniority": "mid",
-  "n": 2
+  "n": 3
  },
  {
   "created_date": "2026-12-09T00:00:00.000",
@@ -35834,6 +35834,13 @@
  },
  {
   "created_date": "2026-12-17T00:00:00.000",
+  "country": "de",
+  "role_family": "data architect",
+  "seniority": "mid",
+  "n": 5
+ },
+ {
+  "created_date": "2026-12-17T00:00:00.000",
   "country": "ch",
   "role_family": "ai research",
   "seniority": "mid",
@@ -35863,9 +35870,9 @@
  {
   "created_date": "2026-12-17T00:00:00.000",
   "country": "de",
-  "role_family": "data architect",
-  "seniority": "mid",
-  "n": 5
+  "role_family": "ai consultant",
+  "seniority": "senior",
+  "n": 3
  },
  {
   "created_date": "2026-12-17T00:00:00.000",
@@ -35898,13 +35905,6 @@
  {
   "created_date": "2026-12-17T00:00:00.000",
   "country": "de",
-  "role_family": "ai consultant",
-  "seniority": "senior",
-  "n": 3
- },
- {
-  "created_date": "2026-12-17T00:00:00.000",
-  "country": "de",
   "role_family": "ml engineer",
   "seniority": "junior",
   "n": 2
@@ -35914,7 +35914,7 @@
   "country": "de",
   "role_family": "genai / llm",
   "seniority": "mid",
-  "n": 4
+  "n": 5
  },
  {
   "created_date": "2026-12-17T00:00:00.000",
@@ -36100,13 +36100,6 @@
  },
  {
   "created_date": "2026-12-18T00:00:00.000",
-  "country": "ch",
-  "role_family": "genai / llm",
-  "seniority": "mid",
-  "n": 1
- },
- {
-  "created_date": "2026-12-18T00:00:00.000",
   "country": "de",
   "role_family": "ai consultant",
   "seniority": "senior",
@@ -36285,7 +36278,7 @@
   "country": "de",
   "role_family": "data engineer",
   "seniority": "mid",
-  "n": 14
+  "n": 15
  },
  {
   "created_date": "2026-12-18T00:00:00.000",
@@ -36309,6 +36302,13 @@
   "n": 1
  },
  {
+  "created_date": "2026-12-18T00:00:00.000",
+  "country": "ch",
+  "role_family": "genai / llm",
+  "seniority": "mid",
+  "n": 1
+ },
+ {
   "created_date": "2026-12-19T00:00:00.000",
   "country": "de",
   "role_family": "bi developer",
@@ -36328,13 +36328,6 @@
   "role_family": "bi developer",
   "seniority": "mid",
   "n": 3
- },
- {
-  "created_date": "2026-12-19T00:00:00.000",
-  "country": "de",
-  "role_family": "data engineer",
-  "seniority": "mid",
-  "n": 14
  },
  {
   "created_date": "2026-12-19T00:00:00.000",
@@ -36384,6 +36377,13 @@
   "role_family": "ai research",
   "seniority": "mid",
   "n": 1
+ },
+ {
+  "created_date": "2026-12-19T00:00:00.000",
+  "country": "de",
+  "role_family": "data engineer",
+  "seniority": "mid",
+  "n": 14
  },
  {
   "created_date": "2026-12-19T00:00:00.000",
@@ -36618,13 +36618,6 @@
  },
  {
   "created_date": "2026-12-20T00:00:00.000",
-  "country": "de",
-  "role_family": "ai engineer",
-  "seniority": "mid",
-  "n": 2
- },
- {
-  "created_date": "2026-12-20T00:00:00.000",
   "country": "ch",
   "role_family": "data analyst",
   "seniority": "mid",
@@ -36635,7 +36628,7 @@
   "country": "de",
   "role_family": "data scientist",
   "seniority": "senior",
-  "n": 5
+  "n": 6
  },
  {
   "created_date": "2026-12-20T00:00:00.000",
@@ -36649,7 +36642,7 @@
   "country": "de",
   "role_family": "data consultant",
   "seniority": "junior",
-  "n": 1
+  "n": 2
  },
  {
   "created_date": "2026-12-20T00:00:00.000",
@@ -36712,6 +36705,20 @@
   "country": "ch",
   "role_family": "bi developer",
   "seniority": "senior",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-20T00:00:00.000",
+  "country": "de",
+  "role_family": "ai engineer",
+  "seniority": "mid",
+  "n": 2
+ },
+ {
+  "created_date": "2026-12-20T00:00:00.000",
+  "country": "de",
+  "role_family": "data analyst",
+  "seniority": "mid",
   "n": 1
  },
  {
@@ -36810,7 +36817,7 @@
   "country": "de",
   "role_family": "data engineer",
   "seniority": "mid",
-  "n": 21
+  "n": 22
  },
  {
   "created_date": "2026-12-21T00:00:00.000",
@@ -36996,6 +37003,13 @@
  },
  {
   "created_date": "2026-12-22T00:00:00.000",
+  "country": "de",
+  "role_family": "mlops",
+  "seniority": "senior",
+  "n": 2
+ },
+ {
+  "created_date": "2026-12-22T00:00:00.000",
   "country": "at",
   "role_family": "genai / llm",
   "seniority": "senior",
@@ -37041,13 +37055,6 @@
   "country": "de",
   "role_family": "ml engineer",
   "seniority": "junior",
-  "n": 1
- },
- {
-  "created_date": "2026-12-22T00:00:00.000",
-  "country": "de",
-  "role_family": "mlops",
-  "seniority": "senior",
   "n": 1
  },
  {
@@ -37244,7 +37251,7 @@
   "country": "de",
   "role_family": "mlops",
   "seniority": "senior",
-  "n": 2
+  "n": 3
  },
  {
   "created_date": "2026-12-23T00:00:00.000",
@@ -37279,7 +37286,7 @@
   "country": "de",
   "role_family": "genai / llm",
   "seniority": "mid",
-  "n": 9
+  "n": 10
  },
  {
   "created_date": "2026-12-23T00:00:00.000",
@@ -37342,7 +37349,7 @@
   "country": "de",
   "role_family": "ai consultant",
   "seniority": "mid",
-  "n": 2
+  "n": 3
  },
  {
   "created_date": "2026-12-23T00:00:00.000",
@@ -37412,14 +37419,14 @@
   "country": "de",
   "role_family": "ai engineer",
   "seniority": "senior",
-  "n": 4
+  "n": 5
  },
  {
   "created_date": "2026-12-23T00:00:00.000",
   "country": "de",
   "role_family": "data engineer",
   "seniority": "mid",
-  "n": 21
+  "n": 22
  },
  {
   "created_date": "2026-12-23T00:00:00.000",
@@ -37468,28 +37475,28 @@
   "country": "de",
   "role_family": "data analyst",
   "seniority": "mid",
-  "n": 1
+  "n": 5
  },
  {
   "created_date": "2026-12-24T00:00:00.000",
   "country": "de",
   "role_family": "data scientist",
   "seniority": "mid",
-  "n": 2
+  "n": 4
  },
  {
   "created_date": "2026-12-24T00:00:00.000",
   "country": "ch",
   "role_family": "data scientist",
   "seniority": "mid",
-  "n": 2
+  "n": 3
  },
  {
   "created_date": "2026-12-24T00:00:00.000",
   "country": "de",
   "role_family": "ai consultant",
   "seniority": "mid",
-  "n": 1
+  "n": 8
  },
  {
   "created_date": "2026-12-24T00:00:00.000",
@@ -37503,13 +37510,265 @@
   "country": "de",
   "role_family": "data engineer",
   "seniority": "mid",
-  "n": 23
+  "n": 43
  },
  {
   "created_date": "2026-12-24T00:00:00.000",
   "country": "de",
   "role_family": "ai engineer",
   "seniority": "mid",
+  "n": 10
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "ch",
+  "role_family": "data scientist",
+  "seniority": "junior",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "data analyst",
+  "seniority": "senior",
+  "n": 3
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "data engineer",
+  "seniority": "senior",
+  "n": 5
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "at",
+  "role_family": "data analyst",
+  "seniority": "mid",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "at",
+  "role_family": "ai consultant",
+  "seniority": "junior",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "ai engineer",
+  "seniority": "junior",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "data consultant",
+  "seniority": "mid",
+  "n": 3
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "ml engineer",
+  "seniority": "junior",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "ai research",
+  "seniority": "mid",
+  "n": 2
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "mlops",
+  "seniority": "mid",
+  "n": 2
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "data consultant",
+  "seniority": "senior",
+  "n": 2
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "genai / llm",
+  "seniority": "mid",
+  "n": 8
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "at",
+  "role_family": "genai / llm",
+  "seniority": "mid",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "ch",
+  "role_family": "data consultant",
+  "seniority": "senior",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "ai consultant",
+  "seniority": "senior",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "ch",
+  "role_family": "data engineer",
+  "seniority": "senior",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "dwh / etl",
+  "seniority": "mid",
+  "n": 6
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "ch",
+  "role_family": "data architect",
+  "seniority": "senior",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "ch",
+  "role_family": "dwh / etl",
+  "seniority": "mid",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "ch",
+  "role_family": "ml engineer",
+  "seniority": "mid",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "data architect",
+  "seniority": "mid",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "ch",
+  "role_family": "data governance",
+  "seniority": "mid",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "ch",
+  "role_family": "data analyst",
+  "seniority": "junior",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "genai / llm",
+  "seniority": "senior",
+  "n": 3
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "ch",
+  "role_family": "ai engineer",
+  "seniority": "mid",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "analytics engineer",
+  "seniority": "mid",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "data analyst",
+  "seniority": "junior",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "data architect",
+  "seniority": "senior",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "data governance",
+  "seniority": "mid",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "ai engineer",
+  "seniority": "senior",
+  "n": 5
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "ch",
+  "role_family": "data engineer",
+  "seniority": "mid",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "data scientist",
+  "seniority": "senior",
+  "n": 2
+ },
+ {
+  "created_date": "2026-12-24T00:00:00.000",
+  "country": "de",
+  "role_family": "bi developer",
+  "seniority": "senior",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-25T00:00:00.000",
+  "country": "ch",
+  "role_family": "data engineer",
+  "seniority": "mid",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-25T00:00:00.000",
+  "country": "de",
+  "role_family": "ai engineer",
+  "seniority": "mid",
+  "n": 1
+ },
+ {
+  "created_date": "2026-12-25T00:00:00.000",
+  "country": "ch",
+  "role_family": "mlops",
+  "seniority": "senior",
   "n": 1
  }
 ]
