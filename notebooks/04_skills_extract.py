@@ -45,7 +45,7 @@ SKILLS = {
                                                  r"\btypescript\b"]},
  "php":        {"cat": "language",   "aliases": [r"\bphp\b"]},
  "r_lang":     {"cat": "language",   "aliases": [
-                    r"(?<=[ ,/(])r(?=[ ,/)])"]},
+                    r"(?:^|(?<=[ ,/(]))r(?=[ ,/)]|$)"]},
 
 
  "spark":      {"cat": "processing", "aliases": [r"\bapache spark\b",
@@ -310,6 +310,8 @@ ok &= check("R not matched in R&D",
             "r_lang" not in extract("Our R&D team in Berlin"))
 ok &= check("R matched with tech context",
             "r_lang" in extract("Sprachen: Python, R, SQL"))
+ok &= check("R at the start or end of a skills list",
+            "r_lang" in extract("R, Python") and "r_lang" in extract("Python and R"))
 ok &= check("php+mysql from a real snippet",
             set(extract("Kernsystem (PHP / MySQL) und einen "
                         "modernen Node-Stack"))
