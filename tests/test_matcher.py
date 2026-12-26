@@ -30,6 +30,13 @@ def test_r_matched_with_tech_context():
     assert "r_lang" in extract("Sprachen: Python, R, SQL")
 
 
+def test_r_at_description_boundaries():
+    assert "r_lang" in extract("R, Python")
+    assert "r_lang" in extract("Python and R")
+    assert "r_lang" not in extract("R&D with Python")
+    assert "r_lang" not in extract("R. Mueller uses SQL")
+
+
 def test_german_posting():
     txt = "Kenntnisse in Python und Erfahrung mit Apache Spark"
     assert set(extract(txt)) == {"python", "spark"}
