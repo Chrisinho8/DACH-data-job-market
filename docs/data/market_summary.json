@@ -1,15 +1,15 @@
 [
  {
-  "snapshot_date": "2026-12-29T00:00:00.000",
-  "live_postings": 3506,
-  "employers": 1284,
-  "avg_age_days": 46.6,
-  "median_age_days": 19,
-  "pct_over_7d": 75.1,
-  "pct_over_30d": 39.2,
-  "pct_over_60d": 24.8,
-  "pct_over_90d": 16.7,
-  "pct_agency": 4.0,
-  "pct_english": 29.8
+  "snapshot_date": "2026-12-30T00:00:00.000",
+  "live_postings": 3480,
+  "employers": 1277,
+  "avg_age_days": 49.1,
+  "median_age_days": 20,
+  "pct_over_7d": 78.8,
+  "pct_over_30d": 39.9,
+  "pct_over_60d": 25.8,
+  "pct_over_90d": 17.6,
+  "pct_agency": 3.9,
+  "pct_english": 29.3
  }
 ]
