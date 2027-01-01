@@ -40,7 +40,6 @@ Demo of 06/11/2026
 
 **Hardly anyone advertises for juniors.** Only 97 listings (2.7%) have a junior label in the title: 91 in Germany, 5 in Switzerland and 1 in Austria. Jobs without a level in the title count as mid, so some of those may be open to juniors too.
 
-*These figures count listings, not unique jobs. The same job posted in several cities counts several times: the 3,566 listings come down to 2,523 unique combinations of title and employer.*
 
 
 ## Scope: what counts as a AI/Data job
