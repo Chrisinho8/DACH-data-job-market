@@ -8,6 +8,7 @@
       content="Daily tracker of AI and data job postings in Germany,
                Austria and Switzerland, built by Christoph Ruckensteiner
                on a Databricks and Delta Lake pipeline.">
+<meta name="theme-color" content="#ffffff">
 <meta name="author" content="Christoph Ruckensteiner">
 <link rel="canonical" href="https://chrisinho8.github.io/DACH-data-job-market/">
 <meta property="og:title"
@@ -70,524 +71,17 @@
   ]
 }
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<link rel="stylesheet" href="style.css?v=38">
-<style>
-
-  @media(min-width:721px){
-    html{zoom:.8}
-  }
-
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-  @media(max-width:720px){.grid2{grid-template-columns:1fr}}
-  .chartbox{position:relative;height:480px}
-
-  .cbox{position:relative;width:100%}
-  .grid2.single{grid-template-columns:1fr}
-  .grid2.single .chartbox{height:520px}
-  @media(max-width:720px){.chartbox,.grid2.single .chartbox{height:400px}}
-
-  .maprow{display:grid;grid-template-columns:1.12fr .88fr;
-          gap:22px;align-items:start}
-  @media(max-width:720px){.maprow{grid-template-columns:1fr}}
-
-  /* map: Natural Earth borders on a pale sea, as in the results report */
-  .map-plot{border-radius:14px;overflow:hidden;border:1px solid var(--line);
-            background:#EAF0F2;line-height:0}
-  #map{width:100%;height:auto;display:block}
-  #map .nb{fill:#F3EEE6;stroke:#E3D9CA;stroke-width:.8;
-           vector-effect:non-scaling-stroke}
-  #map .dach{stroke:#CBBDA7;stroke-width:1;vector-effect:non-scaling-stroke}
-  #map .lake{fill:#DCE6EA;stroke:#C9D7DD;stroke-width:.6;
-             vector-effect:non-scaling-stroke}
-  #map .clab{font:700 12px "Inter",system-ui,sans-serif;letter-spacing:.2em;
-             fill:#ADA393;pointer-events:none}
-  #map .bub{stroke:#FFFFFF;stroke-width:.8;vector-effect:non-scaling-stroke;
-            cursor:pointer;transition:fill-opacity .12s}
-  #map .bub:hover{fill-opacity:.92;stroke:#221F1A;stroke-width:1.6}
-  #map .lbl{font:650 13.5px "Inter",system-ui,sans-serif;fill:#221F1A;
-            paint-order:stroke;stroke:#FFFFFF;stroke-width:3.4px;
-            stroke-linejoin:round;pointer-events:none}
-
-
-  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;
-          font-size:12.5px;color:#5C5A54;align-items:center;
-          justify-content:center}
-  .legend .sw{display:inline-block;width:12px;height:12px;
-              border-radius:50%;margin-right:6px;vertical-align:-1px}
-  .legend .dots{display:inline-flex;align-items:center;gap:6px}
-
-  .rank{width:100%;border-collapse:collapse;font-size:13.5px}
-  .rank td{padding:4px 8px;border-bottom:1px solid #EAE6DC}
-  .rank td:first-child{color:#191919;font-weight:600}
-  .rank .barcell{width:44%}
-  /* city + country code never wrap; the bar column gives up the room */
-  .rank-city td:first-child{white-space:nowrap;width:1%}
-  .rank-city .barcell{width:32%}
-  .rank tr.drill{cursor:pointer}
-  .rank tr.drill:hover td{background:#F0EEE6}
-  .rank .b{height:9px;border-radius:2px;display:block}
-  .flag{font-size:12.5px;font-weight:600;color:#8A857C}
-  .fl{width:15px;height:10px;border-radius:2px;margin-right:7px;
-      vertical-align:-1px}
-  .fl-ch{width:10px;border-radius:0}
-
-  .subh{font-size:17px;margin:0 0 8px;color:#5C5A54;font-weight:600}
-
-
-  /* collapsible filter panel */
-  .pfilters-bar{display:flex;align-items:center;gap:10px;
-    margin:-6px 0 -14px;padding:0 2px}
-  .pfilters-bar .fcount{font-size:12px;font-weight:700;padding:2px 8px;
-    border-radius:99px;background:rgba(229,103,67,.16);color:#B04A28;
-    font-variant-numeric:tabular-nums}
-  .pfilters-bar .fcount[hidden]{display:none}
-  .pfilters-x{margin-left:auto;display:flex;align-items:center;gap:7px;
-    font:inherit;font-size:12.5px;font-weight:600;color:#8A857C;
-    background:transparent;border:none;padding:4px 2px;cursor:pointer;
-    transition:color .12s}
-  .pfilters-x:hover{color:#26241F}
-  .pfilters-x:focus-visible{outline:2px solid #8A4A2E;outline-offset:2px}
-  .pfilters-x .xmark{display:inline-flex;align-items:center;
-    justify-content:center;width:20px;height:20px;border-radius:6px;
-    background:#F0EEE6;font-size:12px;line-height:1;color:#5C5A54;
-    transition:transform .15s ease,background .12s}
-  .pfilters-x:hover .xmark{background:#E4E0D4;color:#26241F}
-  .pfilters-x[aria-expanded="false"] .xmark{transform:rotate(45deg)}
-  .pfilterbody[hidden]{display:none}
-
-  /* skill picker: deliberately loud, it is the main way in */
-  .pskills{margin:10px 0 4px;padding:14px 16px 12px;
-           background:#FFF9F0;border:1.5px solid rgba(229,103,67,.35);
-           border-radius:14px}
-  .pskills[hidden]{display:none}
-  .pskills-head{display:flex;flex-wrap:wrap;align-items:baseline;
-                gap:6px 14px;margin-bottom:10px}
-  .pskills-head .subh{margin:0;color:#26241F}
-  .pskills-hint{font-size:13px;color:#8A857C}
-  .pskills-chips{display:flex;flex-wrap:wrap;gap:8px}
-  .pskills-chips button{font:inherit;font-size:14px;font-weight:600;
-    padding:8px 14px;border-radius:99px;cursor:pointer;
-    border:1.5px solid #DCD6C8;background:#FFFDF8;color:#26241F;
-    transition:background .12s,border-color .12s,color .12s}
-  .pskills-chips button .n{font-weight:500;color:#8A857C;margin-left:6px;
-    font-variant-numeric:tabular-nums}
-  .pskills-chips button:hover{border-color:var(--coral);
-    background:rgba(229,103,67,.08)}
-  .pskills-chips button[aria-pressed="true"]{background:var(--coral);
-    border-color:var(--coral);color:#fff}
-  .pskills-chips button[aria-pressed="true"] .n{color:rgba(255,255,255,.8)}
-  .pskills-chips button:focus-visible{outline:2px solid #8A4A2E;
-    outline-offset:2px}
-  .pskills-foot{display:flex;gap:14px;margin-top:10px}
-  .pskills-more,.pskills-clear{font:inherit;font-size:13px;font-weight:600;
-    background:none;border:none;padding:4px 0;cursor:pointer;
-    color:#8A4A2E;text-decoration:underline;text-underline-offset:3px}
-  .pskills-clear[hidden]{display:none}
-  /* skill tags under each title in the table */
-  .ptable .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
-  .ptable .tag{font-size:11px;font-weight:600;padding:2px 7px;
-    border-radius:99px;background:#F0EEE6;color:#5C5A54;
-    letter-spacing:.02em}
-  .ptable .tag.on{background:rgba(229,103,67,.16);color:#B04A28}
-
-  .pfilters{display:grid;gap:10px;margin:14px 0 10px;
-            grid-template-columns:repeat(5,1fr) auto}
-  .pfilters input{grid-column:1/-1}
-  .pfilters input,.pfilters select,.pfilters button{
-    width:100%;font:inherit;font-size:13.5px;padding:9px 11px;
-    border:1px solid var(--line);border-radius:9px;background:#FDFAF4;
-    color:#26241F;transition:border-color .12s,box-shadow .12s}
-  .pfilters input:focus,.pfilters select:focus{
-    border-color:var(--coral);box-shadow:0 0 0 3px rgba(229,103,67,.14)}
-  .pfilters select{cursor:pointer}
-  .pfilters button{cursor:pointer;color:#5C5A54;font-weight:600;
-    background:transparent;border-style:dashed}
-  .pfilters button:hover{background:#F0EEE6;border-style:solid;
-    color:#26241F}
-  .pfilters :focus-visible{outline:2px solid #8A4A2E;outline-offset:1px}
-  @media(max-width:720px){
-    .pfilters{grid-template-columns:repeat(2,1fr)}
-    .pfilters button{grid-column:1/-1}
-  }
-
-
-  .ptable-wrap{overflow-x:auto;border:1px solid var(--line);
-               border-radius:13px;box-shadow:var(--shadow)}
-  .ptable{width:100%;border-collapse:collapse;font-size:13.5px;
-          min-width:680px}
-  .ptable th{text-align:left;font-size:12.5px;color:#8A857C;
-             font-weight:600;
-             padding:9px 12px;border-bottom:1px solid #EAE6DC;
-             background:#FAF9F5;position:sticky;top:0}
-  .ptable td{padding:8px 12px;border-bottom:1px solid #F0EEE6;
-             vertical-align:top}
-  .ptable tr:last-child td{border-bottom:none}
-  .ptable tbody tr:hover{background:#FAF9F5}
-  .ptable .num{text-align:center;font-variant-numeric:tabular-nums;
-               white-space:nowrap}
-  .ptable a{color:#26241F;text-decoration:none;font-weight:600;
-            border-bottom:1px solid #DCD6C8}
-  .ptable a:hover{border-bottom-color:#8A4A2E;color:#8A4A2E}
-  .ptable .fam{white-space:nowrap;color:#5C5A54}
-  .ptable .dot{display:inline-block;width:8px;height:8px;
-               border-radius:50%;margin-right:6px;vertical-align:0}
-  .ptable .noloc{color:#8A857C;font-style:italic}
-  .ptable .stale{color:#8A4A2E;font-weight:600}
-  .ptable .empty{padding:26px 12px;text-align:center;color:#8A857C}
-  /* pagination */
-  .ppag{display:flex;flex-wrap:wrap;justify-content:center;
-        align-items:center;gap:6px;margin-top:16px}
-  .ppag button{font:inherit;font-size:13px;min-width:34px;padding:7px 10px;
-    border:1px solid #DCD6C8;border-radius:6px;background:#FFFDF8;
-    color:#5C5A54;cursor:pointer;font-variant-numeric:tabular-nums}
-  .ppag button:hover:not(:disabled){background:#F0EEE6;color:#26241F}
-  .ppag button[aria-current="page"]{background:var(--coral);
-    border-color:var(--coral);color:#fff;font-weight:700}
-  .ppag button:disabled{opacity:.4;cursor:default}
-  .ppag .gap{color:#8A857C;padding:0 2px;user-select:none}
-  .ppag[hidden]{display:none}
-  @media(max-width:560px){.ppag button{min-width:30px;padding:6px 7px}}
-
-  .pill{display:inline-block;padding:3px 11px;border-radius:99px;
-        font-size:11px;font-weight:700;letter-spacing:.03em;
-        background:rgba(229,103,67,.12);
-        border:1px solid rgba(229,103,67,.28);
-        color:#B04A28;margin-left:8px;vertical-align:2px}
-
-  .hm{display:grid;gap:3px;font-size:12px;margin-top:6px}
-  .hm div{padding:7px 6px;text-align:center;border-radius:3px;
-          color:#fff;font-weight:600}
-  .hm .hd{background:none;color:#5C5A54;font-weight:600;
-          padding:4px 6px}
-  .hm .rw{background:none;color:#191919;text-align:left;
-          font-weight:600;padding:7px 8px 7px 0}
-
-  .hm.hm-idx{gap:4px;margin-top:10px;font-size:12px;
-             grid-auto-rows:34px;max-width:760px}
-  .hm.hm-idx div{padding:0;margin:0;min-height:0;height:100%;
-                 line-height:1;display:flex;flex-direction:row;
-                 justify-content:center;align-items:center;gap:7px;
-                 text-align:center;border-radius:5px}
-  .hm.hm-idx .hd{height:auto;padding:0 0 4px;font-size:12px;
-                 font-weight:600;color:#8A857C;
-                 justify-content:center;align-items:flex-end}
-  .hm.hm-idx .rw{padding:0 14px 0 0;font-size:13px;font-weight:500;
-                 line-height:1.2;align-items:center;
-                 justify-content:flex-start;
-                 text-align:left;color:#26241F}
-  .hm.hm-idx .thin .sub{opacity:.38}
-  .hm.hm-idx div.cell{cursor:pointer;transition:transform .08s ease,
-                   box-shadow .08s ease;position:relative}
-  .hm.hm-idx div.cell:hover{transform:scale(1.02);
-                   box-shadow:0 2px 8px rgba(0,0,0,.14);z-index:2}
-  .hm.hm-idx .big{font-size:13px;font-weight:700;
-                  line-height:1;letter-spacing:-.01em;color:#191919;
-                  min-width:22px;text-align:right}
-  .hm.hm-idx .sub{font-weight:500;font-size:11.5px;
-                  line-height:1;color:#191919;opacity:.55;
-                  min-width:34px;text-align:left;
-                  font-variant-numeric:tabular-nums}
-  .idxlegend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;
-             color:#5C5A54;margin:8px 0 0}
-  .idxlegend span{display:flex;align-items:center;gap:5px}
-  .idxlegend i{width:13px;height:13px;border-radius:3px;
-               display:inline-block}
-
-  /* country cards */
-  .ctry{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
-        margin-bottom:4px}
-  @media(max-width:720px){.ctry{grid-template-columns:1fr}}
-  .cc{border:1px solid var(--line);border-radius:15px;padding:16px 18px;
-      background:#FEFCF8;box-shadow:var(--shadow);
-      transition:transform .15s ease,box-shadow .15s ease}
-  .cc:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
-  .cc h4{margin:0 0 4px;font-size:21px;font-weight:700;
-         display:flex;align-items:center;gap:10px}
-  .cc h4 .fl{width:30px;height:20px;margin-right:0;border-radius:3px;
-             vertical-align:0;flex:0 0 auto}
-  .cc h4 .fl-ch{width:20px;border-radius:0}
-  .cc .n{font-size:29px;font-weight:700;letter-spacing:-.02em;
-         font-family:"Inter",sans-serif;
-         line-height:1.15;margin:6px 0 2px}
-  .cc .sub{font-size:13.5px;color:#5C5A54;margin:0 0 10px}
-  .cc dl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;
-         margin:0;font-size:14px}
-  .cc dt{color:#5C5A54}
-  .cc dd{margin:0;text-align:right;font-weight:600;
-         font-variant-numeric:tabular-nums}
-  .titlerow{display:flex;align-items:center;justify-content:space-between;
-            gap:36px;max-width:900px;margin:0 auto 4px}
-  .titlerow h1{text-align:left;margin:0;max-width:none;flex:1 1 auto;
-               font-size:46px}
-  .hdmark{flex:0 0 auto;width:150px;height:auto;display:block;
-          transform:translate(-40px,-16px) rotate(-4deg);transition:transform .25s ease}
-  .hdmark:hover{transform:translate(-40px,-16px) rotate(0) scale(1.04)}
-  header .sub{font-size:20.5px;max-width:900px}
-  @media(max-width:720px){
-    .titlerow{gap:14px}
-    .titlerow h1{font-size:30px}
-    .hdmark{width:84px;transform:rotate(-4deg)}
-    header .sub{font-size:17.5px}
-  }
-
-  .h2when{font-size:inherit;font-weight:inherit;color:inherit;
-          letter-spacing:inherit;white-space:nowrap}
-  /* breathing room between a section title and its role pills */
-  h2 + .mapctl{margin-top:14px}
-  /* the trend section stacks role pills over the Show checkboxes,
-     so the two rows need air between them */
-  #trend-section .ctlrow-roles{margin-bottom:12px}
-  .byline{margin:10px 0 0;font-size:19.5px;color:var(--slate)}
-  header .byline{margin-top:14px}
-  .byline a{display:inline-flex;align-items:center;gap:6px}
-  .byline .li{flex:0 0 auto;position:relative;top:-1px;border-radius:5px;
-              width:26px;height:26px}
-  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;
-           clip:rect(0 0 0 0);white-space:nowrap}
-  .byline a{color:var(--coral);text-decoration:none;
-            border-bottom:1px solid rgba(217,119,87,.35)}
-  .byline a:hover{border-bottom-color:var(--coral)}
-  /* the GitHub icon next to the LinkedIn one: icon only, no underline */
-  .byline a.gh{border-bottom:0;margin-left:8px;vertical-align:middle}
-  .byline a.gh:hover svg{opacity:.8}
-
-  /* This section is nothing but the panel, so it drops the white card
-     every other section sits in - otherwise it is a card in a card. */
-  .kpiblock{background:none;border:0;box-shadow:none;
-            padding:0;margin-bottom:24px}
-
-
-  .ovw{border:1px solid var(--line);border-radius:16px;
-       background:var(--card);box-shadow:var(--shadow);overflow:hidden;
-       margin-bottom:0}
-
-  .ovw-lead{padding:24px 22px 22px;text-align:center;
-            border-bottom:1px solid var(--line);
-            background:var(--card);
-            position:relative}
-  .ovw-lead .lab{display:inline-flex;align-items:center;gap:8px;
-            font-size:13.5px;font-weight:700;letter-spacing:.16em;
-            text-transform:uppercase;color:#A8A196}
-  .calico{color:var(--coral);flex:0 0 auto;position:relative;top:-.5px}
-  .ovw-lead b{display:block;margin-top:8px;
-            font-size:clamp(30px,5.4vw,50px);
-            font-weight:700;letter-spacing:-.03em;line-height:1;
-            color:var(--ink)}
-  .ovw-lead .sub2{display:block;margin-top:10px;font-size:16px;
-            color:#8A857C}
-
-  .ovw-row{display:grid;grid-template-columns:repeat(4,1fr)}
-  .ovw-cell{padding:18px 16px 20px;text-align:center;
-            position:relative}
-  .ovw-cell+.ovw-cell::before{content:"";position:absolute;
-            left:0;top:18px;bottom:18px;width:1px;background:var(--line)}
-  /* same face, weight and tracking as the country-card figures */
-  .ovw-cell b{display:block;font-size:27px;font-weight:700;
-            font-family:"Inter",sans-serif;letter-spacing:-.02em;
-            line-height:1.1;color:var(--ink);
-            font-variant-numeric:tabular-nums}
-  .ovw-cell .lab{display:inline-flex;align-items:center;gap:7px;
-            margin-top:9px;font-size:15px;font-weight:600;
-            color:var(--ink)}
-  .ovw-cell .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
-  .ovw-cell .sub2{display:block;margin:4px auto 0;font-size:14px;
-            line-height:1.45;color:#8A857C;max-width:24ch;
-            text-wrap:pretty}
-  @media(max-width:860px){
-    .ovw-row{grid-template-columns:repeat(2,1fr)}
-    .ovw-cell:nth-child(odd)::before{display:none}
-    .ovw-cell:nth-child(n+3){border-top:1px solid var(--line)}
-  }
-  @media(max-width:480px){
-    .ovw-row{grid-template-columns:1fr}
-    .ovw-cell::before{display:none}
-    .ovw-cell + .ovw-cell{border-top:1px solid var(--line)}
-    .ovw-lead b{font-size:34px}
-  }
-
-  .agebox{background:var(--cream);border:1px solid var(--line);
-          border-radius:15px;padding:18px 20px;margin-bottom:52px}
-  .agebox .t{font-size:12.5px;font-weight:600;color:var(--ink);
-             margin-bottom:10px}
-  .strip{display:flex;height:22px;border-radius:4px;
-         overflow:hidden;background:#EAE6DC}
-  .strip div{height:100%}
-  .sleg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;
-        font-size:11.5px;color:var(--slate)}
-  .sleg span i{display:inline-block;width:9px;height:9px;
-               border-radius:2px;margin-right:6px}
-
-
-  .ctot{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-  .ctot .c{display:flex;align-items:baseline;gap:6px;padding:8px 12px;
-           border:1px solid var(--line);border-radius:11px;
-           background:#FDFAF4;box-shadow:var(--shadow);
-           white-space:nowrap}
-  .ctot .c i{width:7px;height:7px;border-radius:50%;flex:none;
-             align-self:center}
-  .ctot .c b{font-size:14.5px;font-weight:700;color:#191919;
-             font-variant-numeric:tabular-nums;flex:none}
-  .ctot .c u{text-decoration:none;font-size:11.5px;color:#5C5A54;
-             flex:none}
-  .ctot .c s{text-decoration:none;font-size:11px;color:#8A857C;
-             font-variant-numeric:tabular-nums;padding-left:6px}
-  .ctot .tot{background:#F0EEE6;border-color:#DCD6C8}
-  @media(max-width:560px){
-    .ctot{gap:5px}
-    .ctot .c{padding:6px 7px;gap:4px}
-    .ctot .c b{font-size:13px}
-
-    .ctot .c u,.ctot .c s{display:none}
-    .ctot .c::after{content:attr(data-ab);font-size:11px;color:#5C5A54}
-  }
-
-  .mapctl{margin:0 0 14px}
-  .ctlrow{display:flex;align-items:center;gap:12px;margin-bottom:9px}
-  .ctlrow-roles{align-items:flex-start;margin-bottom:0}
-  .mapctl .pick{margin:0;flex:1}
-  .ctl-lab{flex:0 0 74px;font-size:12.5px;font-weight:600;
-           color:#8A857C;line-height:1.9}
-  @media(max-width:720px){
-    .ctlrow{flex-direction:column;align-items:flex-start;gap:7px}
-    .ctl-lab{flex:none;line-height:1.4}
-  }
-  .seg{display:inline-flex;border:1px solid var(--line);
-       border-radius:11px;overflow:hidden;background:#FDFAF4;
-       box-shadow:var(--shadow)}
-  .seg button{font:600 12.5px/1 "Inter",system-ui,sans-serif;
-    cursor:pointer;padding:9px 16px;border:0;background:transparent;
-    color:var(--slate);transition:.12s}
-  .seg button + button{border-left:1px solid var(--line)}
-  .seg button:hover{background:#F6EFE3;color:var(--ink)}
-  .seg button[aria-pressed="true"]{background:var(--coral);color:#fff}
-  .seg button[aria-pressed="true"] .fl{outline:1px solid rgba(255,255,255,.5)}
-
-  #map .hit{fill:transparent;cursor:default}
-  #leg-heat .ramp{display:block;width:150px;height:11px;flex:0 0 auto;
-    border-radius:99px;border:1px solid var(--line);
-    background:linear-gradient(90deg,#EDEAE2 0%,#9FB4C4 15%,#6E8CA0 35%,
-                               #C7A87C 55%,#D97757 75%,#A63C22 100%)}
-  #leg-heat .heatscale{display:inline-flex;align-items:center;gap:10px}
-  #leg-heat em{font-style:normal;white-space:nowrap}
-  .legend[hidden]{display:none}
-
-  .pick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-  .pick button{font:600 12.5px/1 "Inter",system-ui,sans-serif;
-    cursor:pointer;padding:7px 12px;border-radius:99px;
-    border:1px solid var(--line);
-    background:#FDFAF4;color:var(--slate);transition:.12s}
-  .pick button:hover{border-color:var(--clay);color:var(--ink);
-    transform:translateY(-1px)}
-  .pick button[aria-pressed="true"]{
-    background-color:var(--coral);
-    border-color:var(--coral);color:#fff}
-  .pick .hint{font-size:11.5px;color:#8A857C;align-self:center;
-              margin-left:4px}
-
-  .checks{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
-  .checks label{display:inline-flex;align-items:center;gap:7px;
-    font:600 13px/1 "Inter",system-ui,sans-serif;color:var(--slate);
-    cursor:pointer}
-  .checks input{width:15px;height:15px;accent-color:var(--coral);
-    cursor:pointer;margin:0}
-  /* The "All" pill is a reset, not one more sibling role, so it gets
-     its own weight and a gap after it instead of blending into the
-     row of fifteen identical capsules. */
-  .pick button:first-child{background:#fff;border-color:var(--clay);
-    color:var(--ink);font-weight:700;margin-right:14px;
-    box-shadow:inset 0 0 0 1px rgba(208,123,85,.22)}
-  .pick button:first-child[aria-pressed="true"]{
-    background-color:var(--ink);background-image:none;
-    border-color:var(--ink);color:#fff;box-shadow:none}
-
-  /* drill-down cells in the role x seniority grid */
-  .hm .hcell{cursor:pointer;transition:filter .1s ease,transform .1s ease}
-  .hm .hcell:hover{filter:brightness(.93);transform:scale(1.015)}
-  .hm .hcell:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-
-
-  .cmp{display:grid;gap:12px 18px;margin:0 0 18px;
-       grid-template-columns:repeat(2,minmax(0,310px));
-       align-items:end}
-  @media(max-width:620px){.cmp{grid-template-columns:1fr}}
-  .cmp label{font:600 12.5px/1 "Inter",system-ui,sans-serif;
-             letter-spacing:.07em;text-transform:uppercase;
-             color:#8A857C;display:flex;flex-direction:column;
-             gap:8px;min-width:0}
-  /* Role gets its own row under the two city pickers */
-  .cmp label:nth-of-type(3){grid-column:1/-1;max-width:310px}
-  .cmp select{font:600 15px "Inter",system-ui,sans-serif;
-    padding:12px 14px;width:100%;
-    border-radius:10px;border:1px solid var(--line);background:#FDFAF4;
-    color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
-  .cmp select:hover{border-color:var(--clay)}
-  .cmp select:focus-visible{outline:2px solid var(--clay);
-    outline-offset:1px}
-
-  /* search box stacked on top of its dropdown, one shared frame */
-  .cmp .selwrap{display:flex;flex-direction:column;
-    border:1px solid var(--line);border-radius:11px;overflow:hidden;
-    background:#FDFAF4;box-shadow:var(--shadow);
-    transition:border-color .12s ease}
-  .cmp .selwrap:hover{border-color:var(--clay)}
-  .cmp .selwrap:focus-within{border-color:var(--clay)}
-  .cmp .selwrap .citysearch{font:500 14.5px "Inter",system-ui,sans-serif;
-    padding:11px 14px;border:0;border-bottom:1px solid var(--line);
-    background:#F7F3EA;color:var(--ink);width:100%;outline:0}
-  .cmp .selwrap .citysearch::placeholder{color:#A8A296;font-weight:400}
-  .cmp .selwrap .citysearch.nohit{background:#FBEDE7;color:#8A4A2E}
-  .cmp .selwrap select{border:0;border-radius:0;box-shadow:none;
-    background:transparent;padding:12px 14px}
-  .cmp .selwrap select:focus-visible{outline:0}
-  .cmp optgroup{font-weight:700;color:var(--slate)}
-  .cmp .hint{font-size:11.5px;color:#8A857C;align-self:center;
-             font-weight:400}
-  /* numbers sit centred under their heading rather than ragged-right */
-  .rank-city th.num,
-  .rank-city td.num{text-align:center}
-  /* drop the radar chart's neighbour to roughly the plot's eye line */
-  .subh.figs{margin-top:40px}
-  @media(max-width:720px){.subh.figs{margin-top:18px}}
-  #cmptable{font-size:15.5px}
-  #cmptable td{padding:8px 10px}
-  #cmptable td:first-child{font-weight:500;color:#5C5A54}
-  /* the two city columns get equal width and their figures sit
-     centred under the city name rather than ragged against the edge */
-  #cmptable td.num{font-variant-numeric:tabular-nums;font-weight:600;
-    text-align:center;width:30%}
-  #cmptable td:first-child{width:40%}
-
-  /* skill trend picker: plain chips, no "All" reset styling */
-  .skpick{margin:0}
-  .skpick button:first-child{background:#FDFAF4;border-color:var(--line);
-    color:var(--slate);font-weight:600;margin-right:0;box-shadow:none}
-  .skpick button[aria-pressed="true"],
-  .skpick button:first-child[aria-pressed="true"]{color:#fff;
-    border-color:transparent;box-shadow:none}
-  .skpick button .n{font-weight:500;opacity:.6;margin-left:5px;
-    font-variant-numeric:tabular-nums}
-  .skfoot{display:flex;align-items:center;gap:16px;margin-top:8px}
-  .skhint{font-size:12.5px;color:#B04A28;font-weight:600}
-  .skbox{position:relative;margin-top:6px}
-  .skempty{position:absolute;inset:0;display:flex;align-items:center;
-    justify-content:center;margin:0;color:#8A857C;font-size:15px;
-    pointer-events:none}
-  .skempty[hidden]{display:none}
-
-  #maptip{position:fixed;z-index:50;pointer-events:none;opacity:0;
-    transition:opacity .1s;background:#26221B;color:#fff;
-    padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.45;
-    box-shadow:0 6px 20px rgba(0,0,0,.22);max-width:230px}
-  #maptip b{display:block;font-size:13px;margin-bottom:2px}
-  #maptip em{font-style:normal;color:#C7A87C}
-</style>
+<link rel="stylesheet" href="style.css?v=67">
 </head>
 <body>
 
-<nav class="topnav">
-  <div class="wrap navwrap">
-    <a class="brand" href="#overview">DACH AI/Data job market</a>
+<nav class="topnav" aria-label="Sections">
+  <div class="navwrap">
+    <a class="brand" href="#top">DACH AI/Data job market</a>
     <div class="navlinks">
       <a href="#geo">Map</a>
       <a href="#postings-section">Postings</a>
@@ -599,22 +93,17 @@
   </div>
 </nav>
 
-<header>
-  <div class="wrap">
-    <div class="titlerow">
+<header class="hero">
+  <div class="inner hero-grid">
+    <div class="hero-text">
       <h1>What's up with the
           AI/data job market in the DACH region?</h1>
-      <img class="hdmark" src="assets/dach.svg"
-           alt="Map of Germany, Austria and Switzerland"
-           width="150" height="182" loading="eager"
-           onerror="this.remove()">
-    </div>
-    <p class="sub">
-      Every day at 08:00 UTC+2, data from job-postings across all three DACH
-      countries gets pulled from an API (Adzuna), loaded into a Delta Lake
-      pipeline in Databricks, and aggregated for various insights.
-    </p>
-    <p class="byline">
+      <p class="sub">
+        Every day at 08:00 UTC+2, data from job-postings across all three DACH
+        countries gets pulled from an API (Adzuna), loaded into a Delta Lake
+        pipeline in Databricks, and aggregated for various insights.
+      </p>
+<p class="byline">
       Built by <a href="https://www.linkedin.com/in/cruckensteiner112"
                   target="_blank" rel="noopener">Christoph
       Ruckensteiner<svg class="li" viewBox="0 0 24 24" width="16"
@@ -645,48 +134,37 @@
         d="M5.5 7.5h13v9h-13zM5.9 7.9 12 12.6l6.1-4.7"/></svg><span
         class="sr-only">Email</span></a>
     </p>
+    </div>
+    <div class="hero-map" id="heromap">
+      <img class="hdmark" src="assets/dach.svg"
+           alt="Map of Germany, Austria and Switzerland"
+           width="596" height="722" loading="eager"
+           onerror="this.remove()">
+    </div>
+    <div class="hero-kpi" id="overview">
+    <div class="ovw">
+      <div class="ovw-lead">
+        <span class="lab">Last updated</span>
+        <b id="kpi-when">-</b>
+        <span class="sub2">refreshed every day at 08:00 UTC+2</span>
+      </div>
+      <div id="kpi" class="kpis"></div>
+    </div>
+    </div>
   </div>
 </header>
 
-<main class="wrap">
+<main>
 
-<section class="kpiblock" id="overview">
-    <div class="ovw">
-      <div class="ovw-lead">
-        <div class="cal-txt">
-          <span class="lab">
-            <svg class="calico" viewBox="0 0 20 20" width="17" height="17"
-                 fill="none" aria-hidden="true">
-              <rect x="2.2" y="4.2" width="15.6" height="13.6" rx="2.4"
-                    stroke="currentColor" stroke-width="1.5"/>
-              <path d="M2.2 8.4h15.6M6.6 2.2v3.6M13.4 2.2v3.6"
-                    stroke="currentColor" stroke-width="1.5"
-                    stroke-linecap="round"/>
-              <rect x="8.6" y="11.4" width="2.8" height="2.8" rx=".7"
-                    fill="currentColor"/>
-            </svg>
-            Last updated
-          </span>
-          <b id="kpi-when">-</b>
-          <span class="sub2">refreshed every day at 08:00 UTC+2</span>
-        </div>
+<section class="band" id="geo">
+  <div class="inner">
+    <div class="headrow">
+      <h2>Where are the jobs located?</h2>
+      <div class="mapctl">
+      <div class="ctlrow">
+        <span class="ctl-lab">Role</span>
+        <div id="rolepick" class="pick"></div>
       </div>
-      <div id="kpi" class="ovw-row"></div>
-    </div>
-  </section>
-
-      
-  <section>
-    <h2>Main overview for Germany, Austria and Switzerland</h2>
-    <p class="note">
-    </p>
-    <div id="ctrycards" class="ctry"></div>
-  </section>
-  <section id="geo">
-    <h2>Where are the jobs located?</h2>
-    <p class="note">
-    </p>
-    <div class="mapctl">
       <div class="ctlrow">
         <span class="ctl-lab">Map style</span>
         <div id="mapmode" class="seg">
@@ -696,25 +174,15 @@
                   aria-pressed="false">Heat map</button>
         </div>
       </div>
-      <div class="ctlrow ctlrow-roles">
-        <span class="ctl-lab">Role</span>
-        <div id="rolepick" class="pick"></div>
       </div>
     </div>
 
-        
-    <div class="ctot" id="ctrytot"></div>
-    <div class="maprow">
-      <div>
+    <div class="geo-grid">
+      <div class="geo-map">
         <div class="map-plot">
           <svg id="map" viewBox="0 0 600 727" role="img"
                aria-label="Map of live postings by place in Germany, Austria and Switzerland"
                xmlns="http://www.w3.org/2000/svg"></svg>
-        </div>
-        <div class="legend" id="leg-bubbles">
-          <span><i class="sw" style="background:#E56743"></i>Germany</span>
-          <span><i class="sw" style="background:#5C87A8"></i>Austria</span>
-          <span><i class="sw" style="background:#6FA37F"></i>Switzerland</span>
         </div>
         <div class="legend" id="leg-heat" hidden>
           <span class="heatscale">
@@ -724,50 +192,25 @@
           </span>
         </div>
       </div>
-      <div>
-        <h3 class="subh">Top cities by listings</h3>
-        <table class="rank rank-city">
+      <div class="geo-cities">
+        <h3>Top cities by listings</h3>
+        <table class="cityrank">
           <thead><tr>
-            <th>City</th>
-            <th></th>
-            <th class="num">Listings</th>
-            <th class="num">Avg&nbsp;days</th>
+            <th scope="col">City</th>
+            <th scope="col" class="num">Listings</th>
+            <th scope="col" class="num">Avg&nbsp;days</th>
           </tr></thead>
           <tbody id="cityrank"></tbody>
         </table>
       </div>
     </div>
-  </section>
+    <div class="ctot" id="ctrytot"></div>
+  </div>
+</section>
 
-
-  <section id="postings-section" hidden>
+<section class="band grey" id="postings-section" hidden>
+  <div class="inner">
     <h2>All current job postings</h2>
-
-    <div class="pfilters-bar">
-      <span class="fcount" id="pfiltercount" hidden></span>
-      <button class="pfilters-x" id="pfiltertoggle" type="button"
-              aria-expanded="true" aria-controls="pfilterbody">
-        <span class="xlabel">Shorten panel</span>
-        <span class="xmark" aria-hidden="true">&#10005;</span>
-      </button>
-    </div>
-    <div class="pfilterbody" id="pfilterbody">
-    <div class="pskills" id="pskills" hidden>
-      <div class="pskills-head">
-        <h3 class="subh">Filter by skill</h3>
-        <span class="pskills-hint">Pick one or more. Postings naming
-          the most of them come first (title or first paragraph).</span>
-      </div>
-      <div class="pskills-chips" id="pskillchips"
-           role="group" aria-label="Skills"></div>
-      <div class="pskills-foot">
-        <button id="pskillmore" type="button" class="pskills-more"
-                aria-expanded="false">Show all skills</button>
-        <button id="pskillclear" type="button" class="pskills-clear"
-                hidden>Clear skills</button>
-      </div>
-    </div>
-    </div>
 
     <div class="pfilters">
       <input id="pq" type="search" autocomplete="off"
@@ -784,90 +227,131 @@
       <button id="pclear" type="button">Clear</button>
     </div>
 
-    <p class="note" id="pcount"></p>
+    <div class="pskillbox">
+      <div class="pfilters-bar">
+        <span class="fcount" id="pfiltercount" hidden></span>
+        <button class="pfilters-x" id="pfiltertoggle" type="button"
+                aria-expanded="true" aria-controls="pfilterbody">
+          <span class="xlabel">Shorten panel</span>
+          <span class="xmark" aria-hidden="true">
+            <svg viewBox="0 0 12 12" width="12" height="12" fill="none"
+                 stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="pfilterbody" id="pfilterbody">
+        <div class="pskills" id="pskills" hidden>
+          <div class="pskills-head">
+            <h3>Filter by skill</h3>
+            <span class="pskills-hint">Pick one or more. Postings naming
+              the most of them come first (title or first paragraph).</span>
+          </div>
+          <div class="pskills-chips" id="pskillchips"
+               role="group" aria-label="Skills"></div>
+          <div class="pskills-foot">
+            <button id="pskillmore" type="button" class="textbtn"
+                    aria-expanded="false">Show all skills</button>
+            <button id="pskillclear" type="button" class="textbtn"
+                    hidden>Clear skills</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="pcount" id="pcount" aria-live="polite"></p>
     <div class="ptable-wrap">
       <table class="ptable">
         <thead>
           <tr>
-            <th>Title</th><th>Employer</th><th>City</th>
-            <th>Role</th><th>Level</th><th class="num">Days open</th>
+            <th scope="col">Title</th><th scope="col">Employer</th>
+            <th scope="col">City</th><th scope="col">Role</th>
+            <th scope="col">Level</th>
+            <th scope="col" class="num">Days open</th>
           </tr>
         </thead>
         <tbody id="pbody"></tbody>
       </table>
     </div>
     <nav class="ppag" id="ppag" aria-label="Postings pages"></nav>
-  </section>
+  </div>
+</section>
 
-  <section>
+<section class="band">
+  <div class="inner">
     <h2>Compare two cities head to head</h2>
     <p class="note">
       Pick any two cities having at least 3 live postings, and
       optionally narrow the comparison to a single role. <strong>NOTE: Small cities are noisy.</strong>
     </p>
-    <p class="note">
-    </p>
     <div class="cmp">
-      <label>City A
+      <label class="cmp-a">City A
         <span class="selwrap">
           <input id="cmpAq" class="citysearch" type="search"
                  autocomplete="off" placeholder="Search city…"
                  aria-label="Search cities for city A">
-          <select id="cmpA"></select>
+          <select id="cmpA" aria-label="City A"></select>
         </span>
       </label>
-      <label>City B
+      <label class="cmp-b">City B
         <span class="selwrap">
           <input id="cmpBq" class="citysearch" type="search"
                  autocomplete="off" placeholder="Search city…"
                  aria-label="Search cities for city B">
-          <select id="cmpB"></select>
+          <select id="cmpB" aria-label="City B"></select>
         </span>
       </label>
-      <label>Role <select id="cmpRole"></select></label>
+      <label class="cmp-r">Role <select id="cmpRole"></select></label>
     </div>
-    <div class="maprow">
-      <div><canvas id="citycmp" height="360"></canvas></div>
-      <div>
-        <h3 class="subh figs">Actual figures</h3>
-        <table class="rank"><tbody id="cmptable"></tbody></table>
+    <div class="cmp-grid">
+      <div class="cmp-chart"><canvas id="citycmp"></canvas></div>
+      <div class="cmp-figs">
+        <h3>Actual figures</h3>
+        <table class="figs"><tbody id="cmptable"></tbody></table>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="trend-section" hidden>
+<section class="band grey" id="trend-section" hidden>
+  <div class="inner">
     <h2>How the market moves over time</h2>
     <p class="note">
       Everyday a point is added, nothing is overwritten. Days open
       and posting volume come from the same daily runs that feed the
-      rest of the page. Tracking started on 08-08-2026. Shaded days had
+      rest of the page. Tracking started on <span class="nb">08-08-2026</span>. Shaded days had
       no pipeline run and stay empty; nothing is interpolated.
     </p>
-    <div class="mapctl">
-      <div class="ctlrow ctlrow-roles">
-        <span class="ctl-lab">Role</span>
-        <div id="trendpick" class="pick"></div>
-      </div>
-      <div class="ctlrow">
-        <span class="ctl-lab">View</span>
-        <div id="trendgran" class="pick">
-          <button type="button" data-g="day"  aria-pressed="true">Daily</button>
-          <button type="button" data-g="week" aria-pressed="false">Weekly avg</button>
+    <div class="headrow chartrow">
+      <div class="readout" id="trend-read" aria-hidden="true"></div>
+      <div class="mapctl">
+        <div class="ctlrow">
+          <span class="ctl-lab">Role</span>
+          <div id="trendpick" class="pick"></div>
         </div>
-      </div>
-      <div class="ctlrow">
-        <span class="ctl-lab">Show</span>
-        <div class="checks" id="trendshow">
-          <label><input type="checkbox" id="tshow-age">
-                 Avg days open</label>
+        <div class="ctlrow">
+          <span class="ctl-lab">View</span>
+          <div id="trendgran" class="seg">
+            <button type="button" data-g="day"  aria-pressed="true">Daily</button>
+            <button type="button" data-g="week" aria-pressed="false">Weekly avg</button>
+          </div>
+        </div>
+        <div class="ctlrow">
+          <span class="ctl-lab">Show</span>
+          <div class="checks" id="trendshow">
+            <label><input type="checkbox" role="switch" id="tshow-age">
+                   Avg days open</label>
+          </div>
         </div>
       </div>
     </div>
-    <canvas id="trend" height="220"></canvas>
-  </section>
+    <div class="timechart"><canvas id="trend"></canvas></div>
+  </div>
+</section>
 
-  <section id="newposts-section" hidden>
-    <h2>New job postings per day (tracking since 27.08.2026)
+<section class="band" id="newposts-section" hidden>
+  <div class="inner">
+    <h2>New job postings per day
       <span class="np-since"></span></h2>
     <p class="note">
       Counted by the day Adzuna lists the advert. Each colour is one
@@ -876,192 +360,214 @@
       were counted, and the newest day is still in progress.
     </p>
     <div class="mapctl">
-      <div class="ctlrow ctlrow-roles">
+      <div class="ctlrow">
         <span class="ctl-lab">Role</span>
-        <div id="nppick" class="pick"></div>
+        <div id="nppick" class="pick" data-multi></div>
       </div>
       <div class="ctlrow">
         <span class="ctl-lab">Country</span>
-        <div id="npcountry" class="pick"></div>
+        <div id="npcountry" class="seg"></div>
       </div>
       <div class="ctlrow">
         <span class="ctl-lab">Seniority</span>
-        <div id="npsen" class="pick"></div>
+        <div id="npsen" class="seg"></div>
       </div>
       <div class="ctlrow">
         <span class="ctl-lab">Timeframe</span>
-        <div id="nprange" class="pick"></div>
+        <div id="nprange" class="seg"></div>
       </div>
       <div class="ctlrow">
         <span class="ctl-lab">Show</span>
         <div class="checks">
-          <label><input type="checkbox" id="npavg" checked>
+          <label><input type="checkbox" role="switch" id="npavg" checked>
                  7-day average</label>
         </div>
       </div>
     </div>
-    <canvas id="npchart" height="220"></canvas>
+    <div class="timechart"><canvas id="npchart"></canvas></div>
     <ul class="nplegend" id="nplegend" hidden></ul>
-  </section>
+  </div>
+</section>
 
-  <section id="sktrend-section" class="compact" hidden>
+<section class="band grey" id="sktrend-section" hidden>
+  <div class="inner">
     <h2>How skills rise and fall over time</h2>
     <p class="note">Share of live postings that mention each skill, per
       daily run. Pick as many as you like (up to 8) to compare them.</p>
-    <div class="mapctl">
-      <div class="ctlrow ctlrow-roles">
-        <span class="ctl-lab">Skills</span>
-        <div>
-          <div id="skpick" class="pick skpick" role="group"
-               aria-label="Skills to plot"></div>
-          <div class="skfoot">
-            <button type="button" id="skmore" class="pskills-more">Show all skills</button>
-            <button type="button" id="skclear" class="pskills-more">Clear</button>
-            <span class="skhint" id="skhint"></span>
+    <div class="skctl">
+      <span class="ctl-lab">Skills</span>
+      <div id="skpick" class="skpick" role="group"
+           aria-label="Skills to plot"></div>
+      <div class="skfoot">
+        <button type="button" id="skmore" class="textbtn">Show all skills</button>
+        <button type="button" id="skclear" class="textbtn">Clear</button>
+        <span class="skhint" id="skhint" role="status"></span>
+        <div class="ctlrow">
+          <span class="ctl-lab">Timeframe</span>
+          <div id="skrange" class="seg"></div>
+          <span class="ctl-lab">View</span>
+          <div id="skgran" class="seg">
+            <button type="button" data-g="day"  aria-pressed="true">Daily</button>
+            <button type="button" data-g="week" aria-pressed="false">Weekly avg</button>
           </div>
         </div>
       </div>
-      <div class="ctlrow">
-        <span class="ctl-lab">View</span>
-        <div id="skgran" class="pick">
-          <button type="button" data-g="day"  aria-pressed="true">Daily</button>
-          <button type="button" data-g="week" aria-pressed="false">Weekly avg</button>
-        </div>
-      </div>
     </div>
-    <div class="skbox"><canvas id="sktrend"></canvas>
+    <div class="timechart skbox"><canvas id="sktrend"></canvas>
       <p class="skempty" id="skempty" hidden>Pick a skill above to plot it.</p></div>
-  </section>
+  </div>
+</section>
 
-
-  <section id="movers-section" class="compact" hidden>
+<section class="band" id="movers-section" hidden>
+  <div class="inner">
     <h2>Rising and falling skills</h2>
     <p class="note">Change in the share of postings that mention each
       skill, in percentage points.</p>
-    <div class="ctlrow mv-ctl">
-      <span class="ctl-lab">Compare</span>
-      <div id="movers-range" class="pick"></div>
-      <span class="mv-stamp" id="movers-stamp"></span>
+    <div class="mapctl">
+      <div class="ctlrow">
+        <span class="ctl-lab">Compare</span>
+        <div id="movers-range" class="seg"></div>
+        <span class="mv-stamp" id="movers-stamp"></span>
+      </div>
     </div>
-    <div class="vocab-cols movers">
+    <div class="movers">
       <div>
-        <h4 class="mv-h"><i style="background:#5F977F"></i>Rising</h4>
+        <h3 class="mv-up">Rising</h3>
         <div class="hb" id="movers-up"></div>
       </div>
       <div>
-        <h4 class="mv-h"><i style="background:#AC4123"></i>Falling</h4>
+        <h3 class="mv-down">Falling</h3>
         <div class="hb" id="movers-down"></div>
       </div>
     </div>
     <p class="fine" id="movers-fine"></p>
-  </section>
+  </div>
+</section>
 
-  <section id="skillrole-section" hidden>
+<section class="band" id="skillrole-section" hidden>
+  <div class="inner">
     <h2>Which technical skills do postings ask for?</h2>
     <p class="note">
-      Each bar is the share of postings naming that tool, so the bars do
-      not add to 100%. One posting can ask for Python, SQL and Airflow.
-      <strong>These are mention rates, not requirement rates:</strong>
-      descriptions are truncated at 500 characters, so a tool only
-      counts if it appears early. Roles with three or fewer extracted
-      skills are not offered in the picker.
+      Share of postings naming each tool, so bars don't add to 100%.
+      <strong>Mentions, not requirements:</strong> only the first 500
+      characters are scanned.
     </p>
-
     <div class="mapctl">
-      <div class="ctlrow ctlrow-roles">
+      <div class="ctlrow">
         <span class="ctl-lab">Role</span>
         <div id="srpick" class="pick"></div>
       </div>
     </div>
     <div class="grid2" id="srgrid">
       <div>
-        <h3 class="subh" id="srtitleA">Share of postings mentioning it</h3>
+        <h3 id="srtitleA">Share of postings mentioning it</h3>
         <div class="chartbox"><canvas id="skillrole"></canvas></div>
       </div>
       <div id="srdiffwrap">
-        <h3 class="subh">Difference from the market-wide rate</h3>
+        <h3>Difference from the market-wide rate</h3>
         <div class="chartbox"><canvas id="skillrolediff"></canvas></div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="role-profile" class="compact" hidden>
-    <h2>Each role up close</h2>
-    <p class="note">Pick a role. Everything below is for that role only,
-      from the latest run, and the button lists its postings.</p>
-    <div class="rp-chips" id="rp-chips" role="group"
-         aria-label="Choose a role"></div>
-    <div class="rp-head">
-      <div class="rp-title"><span class="rp-tag" id="rp-tag"></span>
-        <h3 id="rp-name"></h3></div>
-      <button class="rp-go" type="button" id="rp-posts"></button>
-      <p class="rp-sum" id="rp-sum" aria-live="polite"></p>
-    </div>
-    <div class="rp-kpis" id="rp-kpis"></div>
-    <div class="rp-grid">
-      <figure class="rp-card">
-        <h4>Where</h4>
-        <p class="rp-sub" id="rp-where-sub"></p>
-        <div class="hb" id="rp-where"></div>
-        <p class="rp-foot">Click a place to list its postings</p>
-      </figure>
-      <div class="rp-stack">
-        <figure class="rp-card">
-          <h4>Seniority</h4>
-          <p class="rp-sub">Share of this role's postings by level</p>
-          <div class="hb" id="rp-sen"></div>
-          <ul class="leg-inline sm">
-            <li><i class="rp-sw"></i>This role</li>
-            <li><b class="tk"></b>All postings</li>
-          </ul>
-        </figure>
-        <figure class="rp-card">
-          <h4>Country</h4>
-          <p class="rp-sub">Share of this role's postings by country</p>
-          <div class="hb" id="rp-ctry"></div>
-          <ul class="leg-inline sm">
-            <li><i class="rp-sw"></i>This role</li>
-            <li><b class="tk"></b>All postings</li>
-          </ul>
-        </figure>
+<section class="band grey" id="role-profile" hidden>
+  <div class="inner">
+    <div class="headrow">
+      <div>
+        <h2>Each role up close</h2>
+        <p class="note">Pick a role. Everything below is for that role only,
+          from the latest run, and the button lists its postings.</p>
       </div>
-      <figure class="rp-card">
-        <h4>Skills asked for</h4>
-        <p class="rp-sub">Share of this role's postings naming each
-          skill (top 8)</p>
-        <div class="hb" id="rp-skills"></div>
-        <ul class="leg-inline sm">
-          <li><i style="background:#E56743"></i>GenAI</li>
-          <li><i style="background:#5C87A8"></i>Other</li>
-          <li><b class="tk"></b>All postings</li>
-        </ul>
-      </figure>
+      <div class="railctl">
+        <div id="rp-group" class="seg" role="group" aria-label="Role group"></div>
+        <button type="button" class="round" id="rp-prev" aria-label="Previous roles">
+          <svg viewBox="0 0 18 18" width="18" height="18" fill="none"
+               stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5"/></svg>
+        </button>
+        <button type="button" class="round" id="rp-next" aria-label="Next roles">
+          <svg viewBox="0 0 18 18" width="18" height="18" fill="none"
+               stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5 12 9l-5.5 5.5"/></svg>
+        </button>
+      </div>
     </div>
-  </section>
+  </div>
+  <div class="rail" id="rp-chips" role="group" aria-label="Choose a role"></div>
+  <div class="inner">
+    <div class="rp-panel">
+      <div class="rp-head">
+        <div class="rp-title"><span class="rp-tag" id="rp-tag"></span>
+          <h3 id="rp-name"></h3></div>
+        <button class="rp-go" type="button" id="rp-posts"></button>
+        <p class="rp-sum" id="rp-sum" aria-live="polite"></p>
+      </div>
+      <div class="rp-kpis" id="rp-kpis"></div>
+      <div class="rp-grid">
+        <div class="rp-card">
+          <h4>Where</h4>
+          <p class="rp-sub" id="rp-where-sub"></p>
+          <div class="hb" id="rp-where"></div>
+          <p class="rp-foot">Click a place to list its postings</p>
+        </div>
+        <div class="rp-stack">
+          <div class="rp-card">
+            <h4>Seniority</h4>
+            <p class="rp-sub">Share of this role's postings by level</p>
+            <div class="hb" id="rp-sen"></div>
+            <ul class="leg-inline">
+              <li><i class="rp-sw"></i>This role</li>
+              <li><b class="tk"></b>All postings</li>
+            </ul>
+          </div>
+          <div class="rp-card">
+            <h4>Country</h4>
+            <p class="rp-sub">Share of this role's postings by country</p>
+            <div class="hb" id="rp-ctry"></div>
+            <ul class="leg-inline">
+              <li><i class="rp-sw"></i>This role</li>
+              <li><b class="tk"></b>All postings</li>
+            </ul>
+          </div>
+        </div>
+        <div class="rp-card">
+          <h4>Skills asked for</h4>
+          <p class="rp-sub">Share of this role's postings naming each
+            skill (top 8)</p>
+          <div class="hb" id="rp-skills"></div>
+          <ul class="leg-inline">
+            <li><i class="sw-ai"></i>GenAI</li>
+            <li><i class="sw-data"></i>Other</li>
+            <li><b class="tk"></b>All postings</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-
-
-
-
- 
-  <section id="runs-section" class="compact" hidden>
+<section class="band" id="runs-section" hidden>
+  <div class="inner">
     <h2>Daily pipeline runs</h2>
     <p class="note">Which days the pipeline ran and wrote a snapshot,
       and what happened when it didn't.</p>
     <div class="runs-grid">
-      <figure class="runs-cal">
-        <ul class="leg-inline sm">
-          <li><i style="background:#5C87A8"></i>Snapshot written</li>
+      <div class="runs-cal">
+        <ul class="leg-inline">
+          <li><i class="sw-data"></i>Snapshot written</li>
           <li><i class="empty"></i>No run</li>
         </ul>
         <div id="runcal"></div>
         <p class="fine" id="runs-gaps"></p>
-      </figure>
+      </div>
       <div class="incident" id="runs-incident"></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section>
+<section class="band">
+  <div class="inner">
     <h2>The pipeline's own error rates</h2>
     <p class="note" id="n14-note">
       Most dashboards do not publish how wrong they might be. The first
@@ -1070,10 +576,11 @@
       hand-labelled sample and are not recomputed often.
     </p>
     <div id="n14_quality" class="stats"></div>
-  </section>
+  </div>
+</section>
 
-
-      <section class="caveats" id="limitations">
+<section class="band caveats" id="limitations">
+  <div class="inner">
     <div class="foldhead">
       <h2>Limitations of this tracker</h2>
       <button type="button" class="foldbtn" id="limbtn"
@@ -1089,9 +596,7 @@
       </button>
     </div>
     <div class="foldbody" id="limbody" hidden>
-    <ul>
-     
-      
+<ul>
       <li><strong>One aggregator is not the whole market</strong>, and
           its coverage is not equally deep in all three countries.
           Cross-country comparisons should be read as indicative.</li>
@@ -1110,13 +615,10 @@
           Titles that say only "AI" or "KI" without naming a role are
           dropped, so the six AI families cover every posting that
           describes itself, not every posting that mentions AI.</li>
- 
       <li><strong>Entry programmes are excluded</strong> (Ausbildung,
           duales Studium, Werkstudent, Praktikum, Trainee), along with
           Controlling and finance roles and data-centre infrastructure
           jobs pulled in by keyword search.</li>
-
-
       <li><strong>Listings link out, they are not republished.</strong>
           The postings browser shows title, employer, city, role
           and age, and every row links to the aggregator. Job
@@ -1127,10 +629,14 @@
           re-checks whether a job has since been filled or withdrawn.</li>
     </ul>
     </div>
-  </section>
+  </div>
+</section>
 
-  <footer>
-    <p class="byline">
+</main>
+
+<footer>
+  <div class="inner">
+<p class="byline">
       Built by <a href="https://www.linkedin.com/in/cruckensteiner112"
                   target="_blank" rel="noopener">Christoph
       Ruckensteiner<svg class="li" viewBox="0 0 24 24" width="16"
@@ -1169,15 +675,12 @@
       places <a href="https://www.geonames.org"
                 target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0)
     </p>
-  </footer>
-
-</main>
+  </div>
+</footer>
 
 <div id="maptip" role="tooltip"></div>
 
-<script src="app.js?v=36"></script>
-
-
+<script src="app.js?v=50"></script>
 
 <script>
 /* collapsible filter panel */
@@ -1217,5 +720,6 @@
   badge();
 })();
 </script>
+
 </body>
 </html>

@@ -1,40 +1,17 @@
-/* ---------------- palette ---------------- */
-const CORAL = "#E56743", CLAY = "#D07B55", SAGE = "#6FA37F",
-      SLATE = "#6B6558", LINE = "#EDE4D3",
-      DEEP  = "#AC4123", AMBER = "#E3A23F", TEAL = "#4E9FA5",
-      PLUM  = "#9C6B9E", STEEL = "#5C87A8", MOSS = "#5F977F",
-      SAND  = "#CBA55F";
+/* ---------------- palette ----------------
+   One blue does the work. Orange is its counterpart wherever two
+   things are compared; indigo marks AI. The rest only appears when a
+   reader plots several series at once. Every colour keeps 4.5:1
+   against white, so it can also carry white text.                 */
+const BLUE = "#0071E3", ORANGE = "#D14B00", INDIGO = "#5E5CE6",
+      GREEN = "#1F7D36", PURPLE = "#8944AB", PINK = "#D30F45",
+      TEAL = "#0B7A8A", BROWN = "#7F6545",
+      INK = "#1D1D1F", SLATE = "#6E6E73", LINE = "#E3E3E8";
 
-/* Splitting AI into families took the role count from 10 to 15, so a
-   10-colour cycle would have repeated. Six more, chosen to stay
-   distinguishable in the same muted range.                         */
-const ROSE = "#BE5B7E", INDIGO = "#6A6DB0", OLIVE = "#93A04B",
-      OCEAN = "#3E7E96", STONE = "#8A857C", RUST  = "#A55A33";
+const CATS = [BLUE, ORANGE, GREEN, PURPLE, PINK, TEAL, INDIGO, BROWN];
 
-const CATS = [CORAL, STEEL, SAGE, AMBER, PLUM, TEAL,
-              CLAY, SAND, MOSS, DEEP,
-              ROSE, INDIGO, OLIVE, OCEAN, STONE, RUST];
-
-/* Fixed colour per role, so a role keeps its colour across
-   every chart on the page even when the sort order differs. The AI
-   families share the warm end of the palette and the data families
-   the cool end, which makes the AI block readable as a block.     */
-const ROLE_COLOUR = {
-  "ai engineer":   CORAL,  "genai / llm":   DEEP,
-  "ml engineer":   CLAY,   "mlops":         RUST,
-  "ai consultant": AMBER,  "ai research":   SAND,
-  "ai / ml":       CORAL,          /* pre-split snapshots */
-
-  "data engineer":      STEEL,  "data analyst":    SAGE,
-  "data scientist":     TEAL,   "data architect":  INDIGO,
-  "analytics engineer": MOSS,   "dwh / etl":       OCEAN,
-  "data governance":    PLUM,   "data consultant": OLIVE,
-  "bi developer":       ROSE
-};
-
-/* falls back to the cycle for any family the map has not seen */
-const rcol = (rf, i) =>
-  ROLE_COLOUR[String(rf).toLowerCase()] || CATS[i % CATS.length];
+/* AI roles are indigo, data roles blue, everywhere on the page */
+const rcol = rf => isAI(rf) ? INDIGO : BLUE;
 
 /* The six published AI families, plus two names that only appear in
    older data/ snapshots: "ai / ml" from before the split, and
@@ -127,15 +104,53 @@ const CFLAG = {
       '<rect x="4.1" y="2" width="1.8" height="6" fill="#FFFFFF"/>' +
       '<rect x="2" y="4.1" width="6" height="1.8" fill="#FFFFFF"/></svg>',
 };
-const CCOL  = { de: CORAL,     at: STEEL,     ch: SAGE };
+/* the map is one blue; the borders and the flags say which country */
+const CCOL  = { de: BLUE, at: BLUE, ch: BLUE };
 const CORDER = ["de", "at", "ch"];
 
-Chart.defaults.font.family =
-  "Inter, system-ui, -apple-system, Segoe UI, sans-serif";
+/* eased number change; with Reduce Motion it lands at once.
+   Returns a function that stops it. */
+function tween(from, to, ms, paint) {
+  if (CALM || document.hidden || from === to) { paint(to); return () => {}; }
+  const t0 = performance.now();
+  let id = requestAnimationFrame(function step(t) {
+    const p = Math.max(0, Math.min(1, (t - t0) / ms));
+    paint(p === 1 ? to : from + (to - from) * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) id = requestAnimationFrame(step);
+  });
+  return () => cancelAnimationFrame(id);
+}
+/* set once the country overview is drawn; the map in the header uses it */
+let pickCountry = () => {};
+
+const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, ' +
+             '"Segoe UI", sans-serif';
+Chart.defaults.font.family = FONT;
+Chart.defaults.font.size = innerWidth > 1120 ? 17.5 : 13;
 Chart.defaults.color = SLATE;
 Chart.defaults.borderColor = LINE;
+Chart.defaults.scale.border.display = false;
+Chart.defaults.scale.grid.drawTicks = false;
+Chart.defaults.scale.ticks.padding = 10;
+Object.assign(Chart.defaults.plugins.tooltip, {
+  backgroundColor: "rgba(29,29,31,.94)", cornerRadius: 14, padding: 14,
+  caretSize: 0, caretPadding: 14, boxWidth: 8, boxHeight: 8, boxPadding: 6,
+  usePointStyle: true, titleMarginBottom: 6, bodySpacing: 5
+});
+if (innerWidth > 1120) Object.assign(Chart.defaults.plugins.tooltip, {
+  titleFont: { size: 25, weight: "700" }, bodyFont: { size: 25, weight: "500" },
+  footerFont: { size: 20, weight: "normal" }, padding: 20, boxWidth: 14,
+  boxHeight: 14, boxPadding: 10, titleMarginBottom: 10, bodySpacing: 9
+});
+Object.assign(Chart.defaults.plugins.legend.labels,
+  { usePointStyle: true, pointStyle: "circle", boxWidth: 8, boxHeight: 8 });
+if (innerWidth > 1120) Object.assign(Chart.defaults.plugins.legend.labels,
+  { font: { size: 24 }, boxWidth: 14, boxHeight: 14, padding: 24 });
+/* Reduce Motion: charts appear finished */
+const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (CALM) Chart.defaults.animation = false;
 
-/* The page runs at html{zoom:.8} on desktop. Chart.js reads the mouse
+/* Keeps charts right when the page is zoomed by CSS. Chart.js reads the mouse
    from offsetX, which the browser reports in zoomed pixels, while the
    chart lays itself out in unzoomed ones, so the hovered day drifted
    left of the cursor (by a fifth of the chart at the right edge).
@@ -348,8 +363,7 @@ function bar(id, labels, datasets, horizontal, stacked, pct, ax) {
       maintainAspectRatio: !fit,
       indexAxis: horizontal ? "y" : "x",
       plugins: {
-        legend: { display: datasets.length > 1,
-                  labels: { boxWidth: 12, font: { size: 11 } } },
+        legend: { display: datasets.length > 1 },
         tooltip: pct ? { callbacks: { label: c =>
           `${c.dataset.label}: ${c.raw}%` } } : {}
       },
@@ -411,11 +425,11 @@ function euroDate(s) {
 
 function ageColour(d) {
   if (d == null) return "#B8B2A4";
-  if (d < 25) return MOSS;
+  if (d < 25) return GREEN;
   if (d < 40) return "#9DA97E";
-  if (d < 55) return AMBER;
-  if (d < 75) return CLAY;
-  return DEEP;
+  if (d < 55) return ORANGE;
+  if (d < 75) return ORANGE;
+  return ORANGE;
 }
 
 /* ---- days, weeks and pipeline gaps --------------------------------
@@ -485,7 +499,7 @@ const RUNS = get("history").then(h => {
    plugins: [NO_RUN] and options.plugins.noRun.bands = [{ a, b, label }],
    a and b being label indices. Painted before the grid so gridlines
    stay on top; the label sits in the padding above the plot.      */
-const NO_RUN_FILL = "#F2EADD";
+const NO_RUN_FILL = "rgba(120,120,128,.12)";
 const NO_RUN = {
   id: "noRun",
   beforeDraw(chart, args, o) {
@@ -504,8 +518,8 @@ const NO_RUN = {
       ctx.fillStyle = NO_RUN_FILL;
       ctx.fillRect(x0, a.top, x1 - x0, a.bottom - a.top);
       if (!b.label) return;
-      ctx.font = "600 12px Inter, system-ui, sans-serif";
-      ctx.fillStyle = "#4A453C";
+      ctx.font = (innerWidth > 1120 ? "500 16px " : "500 11.5px ") + FONT;
+      ctx.fillStyle = SLATE;
       ctx.textBaseline = "alphabetic";
       const w = ctx.measureText(b.label).width;
       const tx = Math.max(a.left, Math.min(a.right - w, (x0 + x1 - w) / 2));
@@ -513,6 +527,33 @@ const NO_RUN = {
     });
     ctx.restore();
   }
+};
+/* a hairline through the hovered day, on every time chart */
+const CROSS = {
+  id: "cross",
+  afterDatasetsDraw(chart) {
+    const on = chart.getActiveElements(), a = chart.chartArea;
+    if (!on.length || !a) return;
+    const x = chart.scales.x.getPixelForValue(on[0].index), ctx = chart.ctx;
+    ctx.save();
+    ctx.strokeStyle = INK;
+    ctx.globalAlpha = .45;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, a.top);
+    ctx.lineTo(x, a.bottom);
+    ctx.stroke();
+    ctx.restore();
+  }
+};
+/* soft fill under a single line; gaps in the line stay gaps */
+const wash = (hex, top = "2E") => c => {
+  const a = c.chart.chartArea;
+  if (!a) return hex + "00";
+  const g = c.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+  g.addColorStop(0, hex + top);
+  g.addColorStop(1, hex + "05");
+  return g;
 };
 /* label keys -> bands: each run of keys that had no pipeline run.
    span(k1, k2) turns the first and last key into a day range, so a
@@ -540,25 +581,7 @@ const bandPad = bands => ({ top: bands.some(b => b.label) ? 24 : 8 });
 /* ---------------- enhanced KPI block ---------------- */
 get("meta").then(m => {
   if (!m) return;
-  /* meta.updated arrives ISO (YYYY-MM-DD). The lead panel spells it
-     out, with the weekday set quieter than the date itself. */
-  if (m.updated) {
-    const el = document.getElementById("kpi-when");
-    const d = new Date(String(m.updated).slice(0, 10) + "T00:00:00Z");
-    if (!el) {
-      /* nothing to do */
-    } else if (isNaN(d.getTime())) {
-      el.textContent = euroDate(m.updated);
-    } else {
-      const full = ["January", "February", "March", "April", "May",
-                    "June", "July", "August", "September", "October",
-                    "November", "December"];
-      const day = ["Sunday", "Monday", "Tuesday", "Wednesday",
-                   "Thursday", "Friday", "Saturday"];
-      el.textContent = day[d.getUTCDay()] + " - " + d.getUTCDate() + " "
-                       + full[d.getUTCMonth()] + " " + d.getUTCFullYear();
-    }
-  }
+  /* meta.updated arrives ISO (YYYY-MM-DD) and leads the panel */
   set("f-mean", Math.round(m.avg_age_days));
   set("f-median", m.median_age_days);
   if (m.updated) set("cav_updated", euroDate(m.updated));
@@ -566,25 +589,35 @@ get("meta").then(m => {
   const ratio = m.median_age_days
     ? (m.avg_age_days / m.median_age_days).toFixed(1) : null;
 
+  const upd = iso(m.updated);
+  const full = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November",
+                "December"];
+  const wday = ["Sunday", "Monday", "Tuesday", "Wednesday",
+                "Thursday", "Friday", "Saturday"];
+  const when = document.getElementById("kpi-when");
+  if (when && upd) when.innerHTML =
+    `${wday[new Date(dayTs(upd)).getUTCDay()]} - ${+upd.slice(8, 10)}&nbsp;` +
+    `${full[+upd.slice(5, 7) - 1]}&nbsp;${upd.slice(0, 4)}`;
+
+  /* the dots take the colours of the map in the header */
   const cards = [
-    [CORAL, m.live_postings.toLocaleString(), "Live postings",
+    ["#E56743", m.live_postings.toLocaleString(), "Live postings",
      "Germany, Austria and Switzerland"],
-    [STEEL, m.employers.toLocaleString(), "Employers",
+    ["#5C87A8", m.employers.toLocaleString(), "Employers",
      "advertising at least one data role"],
-    [CLAY, Math.round(m.avg_age_days) + " days", "Mean days open",
+    ["#D07B55", Math.round(m.avg_age_days) + " days", "Mean days open",
      ratio ? `${ratio}× the median of ${m.median_age_days} days`
            : ""],
-    [SAGE, "…", "Advertised as junior", "loading"],
+    ["#6FA37F", "…", "Advertised as junior", "loading"],
   ];
 
-  /* one divided row inside the overview panel; the colour each
-     measure used to be washed in survives as the dot on its label */
-  const render = () => document.getElementById("kpi").innerHTML =
+  const box = document.getElementById("kpi");
+  const render = () => box.innerHTML =
     cards.map(([c, v, lab, sub]) => `
-      <div class="ovw-cell" style="--accent:${c}">
+      <div class="kpi">
         <b>${v}</b>
-        <span class="lab">
-          <i class="dot" style="background:${c}"></i>${lab}</span>
+        <span class="lab"><i style="background:${c}"></i>${lab}</span>
         <span class="sub2">${sub}</span>
       </div>`).join("");
   render();
@@ -597,7 +630,7 @@ get("meta").then(m => {
                   .reduce((s, r) => s + r.n_postings, 0);
     const slot = cards.findIndex(c => c[2] === "Advertised as junior");
     if (slot < 0) return;
-    cards[slot] = [SAGE, (100 * jr / tot).toFixed(1) + "%",
+    cards[slot] = ["#6FA37F", (100 * jr / tot).toFixed(1) + "%",
                 "Advertised as junior",
                 `${jr.toLocaleString()} of ${tot.toLocaleString()} postings`];
     render();
@@ -613,7 +646,7 @@ get("age_distribution").then(d => {
 
   const order = ["0-7 days", "8-14 days", "15-30 days",
                  "31-60 days", "61-90 days", "90+ days"];
-  const cols  = [MOSS, "#9DA97E", AMBER, CLAY, DEEP, "#8C3A22"];
+  const cols  = [GREEN, "#9DA97E", ORANGE, ORANGE, ORANGE, "#8C3A22"];
   const rows  = d.slice().sort(
     (a, b) => order.indexOf(a.bucket) - order.indexOf(b.bucket));
 
@@ -653,21 +686,84 @@ Promise.all([get("country_breakdown"), get("city_role_breakdown")])
   const rows = CORDER.filter(c => byC[c]).map(c => byC[c]);
   if (!rows.length) return;
 
-  document.getElementById("ctrycards").innerHTML = rows.map(r => `
-    <div class="cc">
-            <h4>${CFLAG[r.country] || ""} ${CNAME[r.country] || r.country}</h4>
-      <div class="n">${r.n_postings.toLocaleString()}</div>
-      <p class="sub">live postings from
-         ${(r.employers || 0).toLocaleString()} employers</p>
-      <dl>
-        <dt>Mean age</dt><dd>${Math.round(r.avg_age_days)} days</dd>
-        <dt>Open &gt; 60 days</dt><dd>${r.pct_over_60d}%</dd>
-        <dt>AI roles</dt><dd>${aiPct[r.country] ?? "-"}%</dd>
-        <dt>In English</dt><dd>${r.pct_english}%</dd>
-        <dt>Salary shown</dt><dd>${r.pct_with_salary ?? "-"}%</dd>
-      </dl>
-    </div>`).join("");
+  const box = document.getElementById("ctrycards");
+  if (!box) return;
+  const ROWS = [
+    ["Mean age",       r => Math.round(r.avg_age_days), " days"],
+    ["Median age",     r => r.median_age_days ?? null, " days"],
+    ["Open > 60 days", r => r.pct_over_60d, "%"],
+    ["AI roles",       r => aiPct[r.country] ?? null, "%"],
+    ["In English",     r => r.pct_english, "%"],
+    ["Salary shown",   r => r.pct_with_salary ?? null, "%"]
+  ];
+  const val = (r, [, f, u]) => f(r) == null ? "-" : f(r) + u;
 
+  box.innerHTML = `
+    <div class="ov-side">
+      <div class="seg ov-tabs" role="group" aria-label="Country">` +
+    rows.map((r, i) =>
+      `<button type="button" data-i="${i}" aria-pressed="${!i}">` +
+      `${CFLAG[r.country] || ""}${CNAME[r.country] || r.country}</button>`)
+      .join("") + `</div>
+      <div aria-live="polite">
+        <div class="ov-n"></div>
+        <p class="ov-sub">live postings from <span></span> employers</p>
+      </div>
+      <dl class="ov-rows">` + ROWS.map(([lab]) =>
+        `<div><dt>${esc(lab)}</dt><i class="track"><i></i></i><dd></dd></div>`)
+        .join("") + `</dl>
+    </div>
+    <div class="ov-map">
+      <svg viewBox="-34 -34 668 795" role="img"
+           aria-label="Map of Germany, Austria and Switzerland"><g>` +
+    rows.map((r, i) => `<path data-i="${i}" d="${
+      MAP.land.find(l => l.c === r.country).d}"><title>${
+      CNAME[r.country]}</title></path>`).join("") + `</g></svg>
+    </div>`;
+
+  const tabs  = [...box.querySelectorAll(".ov-tabs button")];
+  const lands = [...box.querySelectorAll(".ov-map path")];
+  const world = box.querySelector(".ov-map g");
+  const big   = box.querySelector(".ov-n");
+  const lines = [...box.querySelectorAll(".ov-rows > div")];
+  let cur = -1, stop = null;
+
+  /* Germany fills the frame; the two small ones are brought closer */
+  const zoomTo = p => {
+    const b = p.getBBox(), k = Math.min(440 / b.width, 440 / b.height, 2.2);
+    if (k < 1.05) return "none";
+    const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+    return `translate(${300 - k * cx}px, ${363 - k * cy}px) scale(${k})`;
+  };
+
+  function select(i) {
+    if (i === cur || !rows[i]) return;
+    const r = rows[i], from = cur < 0 ? r.n_postings : rows[cur].n_postings;
+    cur = i;
+    tabs.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+    lands.forEach((p, j) => p.classList.toggle("on", j === i));
+    world.style.transform = i ? zoomTo(lands[i]) : "none";
+    world.parentNode.classList.toggle("near", i > 0);
+    if (stop) stop();
+    stop = tween(from, r.n_postings, 700,
+                 v => big.textContent = Math.round(v).toLocaleString("en-US"));
+    box.querySelector(".ov-sub span").textContent =
+      (r.employers || 0).toLocaleString("en-US");
+    lines.forEach((el, j) => {
+      el.querySelector(".track i").style.width =
+        Math.min(100, ROWS[j][1](r) || 0) + "%";
+      el.querySelector("dd").textContent = val(r, ROWS[j]);
+    });
+  }
+  tabs.forEach((b, i) => b.addEventListener("click", () => select(i)));
+  lands.forEach((p, i) => p.addEventListener("click", () => select(i)));
+  /* hovering a row still shows all three countries side by side */
+  lines.forEach((el, j) => TIP.bind(el, () =>
+    `<b>${esc(ROWS[j][0])}</b>` + rows.map(r =>
+      `<span class="tipc">${CFLAG[r.country]}${CNAME[r.country]}` +
+      `<em>${val(r, ROWS[j])}</em></span>`).join("")));
+  select(0);
+  pickCountry = c => select(rows.findIndex(r => r.country === c));
 });
 
 /* ---------------- age distribution ---------------- */
@@ -676,7 +772,7 @@ get("age_distribution").then(d => {
   const order = ["0-7 days","8-14 days","15-30 days",
                  "31-60 days","61-90 days","90+ days"];
   d.sort((a, b) => order.indexOf(a.bucket) - order.indexOf(b.bucket));
-  const cols = [MOSS, "#9DA97E", AMBER, CLAY, DEEP, "#8C3A22"];
+  const cols = [GREEN, "#9DA97E", ORANGE, ORANGE, ORANGE, "#8C3A22"];
   bar("age", d.map(r => r.bucket),
       [ds("% of live postings", d.map(r => r.pct), cols)],
       false, false, false,
@@ -973,10 +1069,6 @@ function lambert(lon, lat) {
 const mapXY = key => MAP_PLACES[key] ||
   (GEO[key] ? lambert(GEO[key][0], GEO[key][1]) : null);
 
-/* Land keeps a faint wash of each country's bubble colour, so the three
-   countries still read apart on the white base the report uses. */
-const LAND_FILL = { de: "#FFFAF7", at: "#F6F9FC", ch: "#F6FAF7" };
-
 /* strip administrative suffixes before the coordinate lookup */
 const nk = s => String(s)
   .toLowerCase()
@@ -1008,15 +1100,11 @@ const nk = s => String(s)
   let current = "All roles";
   let mode = "bubbles";       /* "bubbles" | "heat" */
 
-  /* ---- base map, drawn once: neighbours, the three countries, lakes,
-     country names. Everything data-driven goes on top of it. ---- */
+  /* ---- base map, drawn once: the three countries and their names. Everything data-driven goes on top of it. ---- */
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const base = el("g", { class: "base" });
-  MAP.land.filter(l => !l.c).forEach(l =>
-    el("path", { d: l.d, class: "nb" }, base));
   MAP.land.filter(l => l.c).forEach(l =>
-    el("path", { d: l.d, class: "dach", fill: LAND_FILL[l.c] }, base));
-  el("path", { d: MAP.lakes, class: "lake" }, base);
+    el("path", { d: l.d, class: "dach" }, base));
   CORDER.forEach(c => {
     const t = el("text", { class: "clab", x: MAP.lab[c][0], y: MAP.lab[c][1],
                            "text-anchor": "middle" }, base);
@@ -1119,8 +1207,8 @@ const nk = s => String(s)
      Cells outside the three countries are dropped, so the surface
      never bleeds into the sea or into France. Transparent hit
      circles sit on top, so the tooltip behaves as in bubble mode. */
-  const HEAT = [[0, "#EDEAE2"], [.15, "#9FB4C4"], [.35, "#6E8CA0"],
-                [.55, "#C7A87C"], [.75, "#D97757"], [1, "#A63C22"]];
+  const HEAT = [[0, "#CFE4FB"], [.15, "#9CCBFA"], [.35, "#4DA0F5"],
+                [.55, "#0071E3"], [.75, "#0A4DA8"], [1, "#062C66"]];
   const CELL = 9, SIG = 22;
   const GX = Math.ceil(W / CELL) + 1, GY = Math.ceil(H / CELL) + 1;
 
@@ -1146,7 +1234,7 @@ const nk = s => String(s)
     f.setAttribute("x", "-8%");  f.setAttribute("y", "-8%");
     f.setAttribute("width", "116%"); f.setAttribute("height", "116%");
     const b = document.createElementNS(ns, "feGaussianBlur");
-    b.setAttribute("stdDeviation", "6");
+    b.setAttribute("stdDeviation", "8");
     f.appendChild(b);
     defs.appendChild(f);
     svg.insertBefore(defs, svg.firstChild);
@@ -1169,6 +1257,8 @@ const nk = s => String(s)
 
   /* ---- redraw the map and the ranking table ---- */
   let lastRows = null;
+  const BUBS = new Map();   /* "x,y" -> circle */
+  const layer = el("g", { class: "bubs" });
 
   /* ---- country totals ----------------------------------------
      Counted from the same rows the map draws, not from
@@ -1194,7 +1284,6 @@ const nk = s => String(s)
       `<div class="c" data-ab="${c.toUpperCase()}"
             title="${CNAME[c]}: ${n[c].toLocaleString()} of ` +
       `${total.toLocaleString()} (${(100 * n[c] / total).toFixed(1)}%)">
-         <i style="background:${CCOL[c]}"></i>
          <b>${n[c].toLocaleString()}</b>
          <u>${CFLAG[c] || ""} ${CNAME[c]}</u>
          <s>${(100 * n[c] / total).toFixed(1)}%</s>
@@ -1225,10 +1314,12 @@ const nk = s => String(s)
 
     drawTotals(rows);
 
-    svg.querySelectorAll(".bub,.lbl,.heat,.hit,.szl").forEach(n => n.remove());
+    svg.querySelectorAll(".lbl,.heat,.hit,.szl").forEach(n => n.remove());
+    hideTip();
 
     const d = merge(rows);
     const spots = place(d);
+    let seen = new Set();
 
     if (spots.length) {
       const vmax = spots[0].n_postings;
@@ -1269,11 +1360,11 @@ const nk = s => String(s)
               const k = j * GX + i;
               if (!land[k]) continue;
               const t = field[k] / fmax;
-              if (t < 0.05) continue;
+              if (t < 0.025) continue;
               el("rect", {
                 x: i * CELL - CELL / 2, y: j * CELL - CELL / 2,
                 width: CELL, height: CELL, fill: ramp(t),
-                "fill-opacity": (0.18 + 0.72 * Math.min(1, t * 1.35)).toFixed(2)
+                "fill-opacity": (0.92 * Math.min(1, (t - .02) * 1.9)).toFixed(2)
               }, g);
             }
           }
@@ -1289,17 +1380,34 @@ const nk = s => String(s)
           c.addEventListener("click", () => drillCity(r));
         });
       } else {
-        /* biggest first, so small places stay clickable on top */
+        /* One circle per spot, kept from draw to draw, so changing the
+           role lets every city grow or shrink instead of blinking.
+           Biggest first, so small places stay clickable on top. */
+        seen = new Set();
         spots.forEach(r => {
-          const c = el("circle", { class: "bub", cx: r.x, cy: r.y,
-            r: R(r.n_postings).toFixed(2),
-            fill: CCOL[r.country] || CORAL, "fill-opacity": .7 });
-          c.addEventListener("mouseenter", e => showTip(e, r));
-          c.addEventListener("mousemove", moveTip);
-          c.addEventListener("mouseleave", hideTip);
-          c.addEventListener("click", () => drillCity(r));
+          const k = r.x + "," + r.y;
+          seen.add(k);
+          let c = BUBS.get(k);
+          if (!c) {
+            c = el("circle", { class: "bub", cx: r.x, cy: r.y, r: 0 });
+            c.addEventListener("mouseenter", e => showTip(e, c.row));
+            c.addEventListener("mousemove", moveTip);
+            c.addEventListener("mouseleave", hideTip);
+            c.addEventListener("click", () => drillCity(c.row));
+            BUBS.set(k, c);
+            layer.appendChild(c);
+            c.getBoundingClientRect();          /* start from nothing */
+          }
+          c.row = r;
+          c.style.r = R(r.n_postings).toFixed(2) + "px";
+          c.classList.remove("off");
         });
       }
+      BUBS.forEach((c, k) => {
+        if (seen.has(k)) return;
+        c.style.r = "0px";
+        c.classList.add("off");
+      });
 
       /* Labels: biggest places first, each in the first free spot
          around its circle. The top two of every country go first, so
@@ -1347,29 +1455,29 @@ const nk = s => String(s)
     if (!body) return;
     if (!top.length) {
       body.innerHTML =
-        `<tr><td colspan="4" style="color:#8A857C">` +
+        `<tr><td colspan="3">` +
         `No cities for this role.</td></tr>`;
       return;
     }
     const mx = top[0].n_postings;
     body.innerHTML = top.map((r, i) => `
-      <tr class="drill" data-i="${i}">
+      <tr class="drill" data-i="${i}" tabindex="0">
         <td>${cityName(r.city)}
             <span class="flag" title="${CNAME[r.country] || r.country}"
             >${String(r.country).toUpperCase()}</span></td>
-        <td class="barcell">
-          <span class="b" style="width:${100 * r.n_postings / mx}%;
-                background:${CCOL[r.country] || CORAL}"></span>
-        </td>
-        <td class="num" style="color:${CCOL[r.country] || CORAL};
-            font-weight:600">${r.n_postings}</td>
-        <td class="num" style="color:${CCOL[r.country] || CORAL};
-            font-weight:600">${Math.round(r.avg_age_days)}</td>
+        <td class="num"><b>${r.n_postings}</b></td>
+        <td class="num">${Math.round(r.avg_age_days)}</td>
+        <td class="bar" aria-hidden="true"><i style="width:${
+          100 * r.n_postings / mx}%"></i></td>
       </tr>`).join("");
 
-    body.querySelectorAll("tr.drill").forEach(tr =>
-      tr.addEventListener("click",
-        () => drillCity(top[+tr.dataset.i])));
+    body.querySelectorAll("tr.drill").forEach(tr => {
+      const go = () => drillCity(top[+tr.dataset.i]);
+      tr.addEventListener("click", go);
+      tr.addEventListener("keydown", e => {
+        if (e.key === "Enter") go();
+      });
+    });
     fitRank();
   }
 
@@ -1385,8 +1493,8 @@ const nk = s => String(s)
     const pb = plot.getBoundingClientRect();
     const beside = body.getBoundingClientRect().top < pb.bottom;
     rows.forEach((tr, i) => {
-      tr.hidden = beside ? tr.getBoundingClientRect().bottom > pb.bottom + 1
-                         : i >= 14;
+      tr.hidden = i >= 13 ||
+        (beside && tr.getBoundingClientRect().bottom > pb.bottom + 1);
     });
   }
   let fitT = null;
@@ -1401,7 +1509,11 @@ const nk = s => String(s)
     const names = ["All roles"].concat(roles);
     pick.innerHTML = names.map(n =>
       `<button type="button" data-role="${n}"
-               aria-pressed="${n === current}">${rlab(n)}</button>`).join("")
+               aria-pressed="${n === current}">${rlab(n)}` +
+      (enabled ? `<span class="n">${(n === "All roles"
+        ? Object.values(byRole).flat() : byRole[n])
+        .reduce((s, r) => s + r.n_postings, 0).toLocaleString("en-US")}</span>`
+        : "") + `</button>`).join("")
       + (enabled ? "" :
          `<span class="hint">per-role view needs
           city_role_breakdown.json</span>`);
@@ -1612,7 +1724,7 @@ get("role_breakdown").then(all => {
 get("agency_comparison").then(d => {
   if (!d) return;
   bar("agency", d.map(r => r.poster_type),
-      [ds("Avg days open", d.map(r => r.avg_age_days), CLAY),
+      [ds("Avg days open", d.map(r => r.avg_age_days), ORANGE),
        ds("% open over 60 days", d.map(r => r.pct_over_60d), TEAL)],
       false, false, false,
       { x: "who posted the job",
@@ -1762,7 +1874,7 @@ function pRender() {
     const fam = String(r.role_family || "").toLowerCase();
     /* 60+ days is the threshold the rest of the page treats as stale,
        so flag it here too rather than inventing a second one. */
-    const stale = r.age_days > 60 ? ' class="stale"' : "";
+    const stale = r.age_days > 60 ? " stale" : "";
     /* selected skills first so a match is visible without reading
        every tag; the rest capped so one keyword-stuffed ad does not
        triple the row height */
@@ -1781,16 +1893,16 @@ function pRender() {
     return `<tr>
       <td><a href="${r.url}" target="_blank"
              rel="noopener nofollow">${esc(r.title)}</a>${tags}</td>
-      <td>${esc(r.company)}${r.is_agency
+      <td class="emp">${esc(r.company)}${r.is_agency
             ? ' <span class="flag">agency</span>' : ""}</td>
-      <td>${!r.city || r.city === "unknown"
+      <td class="city">${!r.city || r.city === "unknown"
             ? '<span class="noloc">Location not given</span>'
             : esc(cityName(r.city))}
           <span class="flag">${String(r.country).toUpperCase()}</span></td>
       <td class="fam"><span class="dot"
             style="background:${rcol(fam, 0)}"></span>${rlab(fam)}</td>
-      <td>${esc(cap(r.seniority))}</td>
-      <td class="num"${stale}>${r.age_days}</td>
+      <td class="lev">${esc(cap(r.seniority))}</td>
+      <td class="num${stale}">${r.age_days}</td>
     </tr>`;
   }).join("")
     : `<tr><td colspan="6" class="empty">
@@ -1842,7 +1954,7 @@ function openPostings(filter) {
   /* A drill-down is a "show me these" gesture, so lead with the ones
      that have been open longest: that is where a reader's eye goes
      after clicking a bar about how long postings stay open. */
-  $p("psort").value = "age";
+  $p("psort").value = "old";
   ppage = 1;
   pRender();
   sec.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1906,7 +2018,20 @@ get("postings").then(d => {
                               : `Show all ${skAll.length} skills`;
     more.setAttribute("aria-expanded", String(skOpen));
     $p("pskillclear").hidden = !PSKILLS.size;
+    twoLines();
   }
+  function twoLines() {
+    const chips = [...$p("pskillchips").children];
+    chips.forEach(c => c.hidden = false);
+    if (skOpen) return;
+    const tops = [...new Set(chips.map(c => c.offsetTop))];
+    if (tops.length < 3) return;
+    chips.filter(c => c.offsetTop >= tops[2] &&
+                      !PSKILLS.has(c.dataset.skill))
+         .forEach(c => c.hidden = true);
+  }
+  addEventListener("resize", twoLines);
+  if (document.fonts) document.fonts.ready.then(twoLines);
   pSkillsRefresh = pSkillChips;
 
   $p("pskillchips").addEventListener("click", e => {
@@ -2087,7 +2212,7 @@ get("history").then(h => {
 
   /* whole numbers only on both value axes - "47" not "47.0" */
   const intTicks = {
-    precision: 0,
+    precision: 0, maxTicksLimit: 6,
     callback: v => Number.isInteger(v) ? v.toLocaleString("en-US") : null
   };
 
@@ -2111,57 +2236,63 @@ get("history").then(h => {
     const datasets = [];
     if (showAge())
       datasets.push(hasRoleAge
-        ? series("role_avg_age_days", current, ageLabel, CORAL, "y")
-        : series("avg_age_days", "all", ageLabel, CORAL, "y"));
+        ? series("role_avg_age_days", current, ageLabel, ORANGE, "y")
+        : series("avg_age_days", "all", ageLabel, ORANGE, "y"));
     if (showVol())
       datasets.push(current === ALL
-        ? series("live_postings", "all", volLabel, STEEL, "y1")
-        : series("role_count", current, volLabel, STEEL, "y1"));
+        ? series("live_postings", "all", volLabel, BLUE, "y1")
+        : series("role_count", current, volLabel, BLUE, "y1"));
+
+    datasets.forEach(x => {
+      if (x.yAxisID !== "y1") return;
+      x.fill = "start";
+      x.backgroundColor = wash(BLUE);
+      x.pointBackgroundColor = BLUE;
+      x.borderWidth = 2.5;
+    });
 
     const bk = buckets();
     const keys = bk.map(b => b[0]);
     const bands = noRunBands(keys, (k, i) => !bk[i][1].length,
       (a, b) => [a, gran === "week" ? addDays(b, 6) : b]);
 
-    chart = new Chart(document.getElementById("trend"), {
+    /* the big number above the chart: the newest run, or whatever day
+       is under the cursor or finger */
+    const read = document.getElementById("trend-read");
+    const show = i => {
+      if (!read) return;
+      const at = i == null ? keys.length - 1 : i, k = keys[at];
+      const o = outageIn(k, gran === "week" ? addDays(k, 6) : k);
+      const when = gran === "week" ? "Week of " + fDay(k) : fDayW(k);
+      const none = datasets.every(x => x.data[at] == null);
+      read.innerHTML = datasets.slice().reverse().map(x =>
+        `<div style="--c:${x.borderColor}"><b>${x.data[at] == null ? "–"
+          : Number(x.data[at]).toLocaleString("en-US",
+              { maximumFractionDigits: 1 })}</b>` +
+        `<span>${esc(x.label)}</span></div>`).join("") +
+        `<p>${when}${none ? " · " + (gran === "week" ? "No runs that week"
+          : "No run that day") + (o ? ` (${o.why})` : "") : ""}</p>`;
+    };
+    show(null);
+
+    const cv = document.getElementById("trend");
+    cv.onmouseleave = () => show(null);
+    chart = new Chart(cv, {
       type: "line",
       data: { labels: keys, datasets },
-      plugins: [NO_RUN],
+      plugins: [NO_RUN, CROSS],
       options: {
-        aspectRatio: window.innerWidth < 600 ? 1.5 : 2.7,
+        maintainAspectRatio: false,
         layout: { padding: bandPad(bands) },
         interaction: { mode: "slot", intersect: false },
+        onHover: (e, els) => show(els.length ? els[0].index : null),
         plugins: {
           noRun: { bands },
-          legend: { position: "bottom",
-                    labels: { boxWidth: 12, boxHeight: 12, padding: 14,
-                              font: { size: 13 } } },
-          tooltip: {
-            enabled: true, mode: "slot", intersect: false, position: "slot",
-            titleFont: { size: 13 }, bodyFont: { size: 13 },
-            callbacks: {
-              title: it => it.length ? (gran === "week"
-                ? "Week of " + fDay(keys[it[0].dataIndex])
-                : fDayW(keys[it[0].dataIndex])) : "",
-              label: c => c.parsed.y == null ? "" : `${c.dataset.label}: ` +
-                Number(c.parsed.y).toLocaleString("en-US",
-                  { maximumFractionDigits: 1 }),
-              /* a day inside a shaded box has no snapshot: say so */
-              afterBody: it => {
-                if (!it.length || it.some(i => i.parsed.y != null)) return "";
-                const k = keys[it[0].dataIndex];
-                const o = outageIn(k, gran === "week" ? addDays(k, 6) : k);
-                return (gran === "week" ? "No runs that week" : "No run that day") +
-                  (o ? ` (${o.why})` : "");
-              }
-            }
-          }
+          legend: { display: false },
+          tooltip: { enabled: false }
         },
         scales: {
-          x:  { grid: { display: true, drawTicks: true,
-                        color: c => gran === "week" ||
-                          [1, 15].includes(+String(keys[c.index] || "").slice(8, 10))
-                          ? LINE : "transparent" },
+          x:  { grid: { display: false },
                 /* daily: the 1st and 15th of each month; weekly: each
                    week by its Monday */
                 ticks: { autoSkip: gran === "week", maxRotation: 0,
@@ -2170,7 +2301,7 @@ get("history").then(h => {
                            const k = keys[i];
                            if (gran === "week") return fDay(k);
                            const dd = +k.slice(8, 10);
-                           return dd === 1 || dd === 15 ? fDay(k) : "";
+                           return dd === 1 || (dd === 15 && innerWidth > 620) ? fDay(k) : "";
                          } },
                 title: { display: true,
                          text: gran === "week" ? "week (Monday to Sunday)"
@@ -2230,7 +2361,7 @@ get("history").then(h => {
 /* ===================================================== */
 
 (function () {
-  const ROSE = "#B5657F", INDIGO = "#6B6E9B", OLIVE = "#8C9455";
+  const PINK = "#B5657F", INDIGO = "#6B6E9B", GREEN = "#8C9455";
 
   /* ---- 1, 2, 3: seniority views from role_breakdown ---- */
   get("role_breakdown").then(d => {
@@ -2256,7 +2387,7 @@ get("history").then(h => {
     bar("n1_juniorvol",
         byShare.map(r => `${rlab(r.role)} (n=${r.n})`),
         [ds("% advertised as junior", byShare.map(r => r.pct),
-            byShare.map(r => r.pct === 0 ? "#D8D3C7" : OLIVE))],
+            byShare.map(r => r.pct === 0 ? "#D8D3C7" : GREEN))],
         true, false, false,
         { x: "% of that role's postings advertised as junior",
           y: "role (n = postings in that role)" });
@@ -2264,7 +2395,7 @@ get("history").then(h => {
     /* 3. seniority mix by country */
     if (d[0].country !== undefined) {
       const levels = ["junior", "mid", "senior"];
-      const cols   = { junior: SAGE, mid: STEEL, senior: CORAL };
+      const cols   = { junior: GREEN, mid: BLUE, senior: BLUE };
       const tot = {};
       d.forEach(r => tot[r.country] = (tot[r.country] || 0) + r.n_postings);
       const cs = CORDER.filter(c => tot[c]);
@@ -2291,7 +2422,7 @@ get("history").then(h => {
 
 
 (function () {
-  const IND = "#6B6E9B", ROSE = "#B5657F";
+  const IND = "#6B6E9B", PINK = "#B5657F";
 
 
 
@@ -2309,14 +2440,14 @@ get("history").then(h => {
         [ds("postings per employer",
             rows.map(r => r.employers
               ? +(r.n_postings / r.employers).toFixed(2) : 0),
-            rows.map(r => CCOL[r.country] || CORAL))],
+            rows.map(r => CCOL[r.country] || BLUE))],
         false, false, false,
         { x: "country", y: "live postings per employer" });
 
     bar("n11_salary", rows.map(r => CNAME[r.country] || r.country),
         [ds("% stating a salary",
             rows.map(r => r.pct_with_salary ?? 0),
-            rows.map(r => CCOL[r.country] || CORAL))],
+            rows.map(r => CCOL[r.country] || BLUE))],
         false, false, false,
         { x: "country", y: "% of live postings stating a salary" });
   });
@@ -2384,6 +2515,7 @@ get("history").then(h => {
     scales: {
       x: { grid: { color: LINE }, title: { display: true, text: fmtLabel } },
       y: { grid: { display: false },
+           ticks: { color: INK, font: { size: innerWidth > 1120 ? 18 : 14 }, autoSkip: false },
            title: { display: true, text: "tool" } }
     }
   });
@@ -2438,8 +2570,8 @@ get("history").then(h => {
             labels: top.map(r => slab(r.skill)),
             datasets: [{
               data: top.map(r => r.pct_postings),
-              backgroundColor: top.map((_, i) => cyc(i)),
-              borderRadius: 3, barPercentage: .82,
+              backgroundColor: BLUE,
+              borderRadius: 6, barPercentage: .62,
               n: top.map(r => r.n_postings)
             }]
           },
@@ -2474,8 +2606,8 @@ get("history").then(h => {
             labels: top.map(r => slab(r.skill)),
             datasets: [{
               data: top.map(r => r.pct_role_postings),
-              backgroundColor: top.map((_, i) => cyc(i)),
-              borderRadius: 3, barPercentage: .82,
+              backgroundColor: BLUE,
+              borderRadius: 6, barPercentage: .62,
               n: top.map(r => r.n_postings)
             }]
           },
@@ -2507,8 +2639,8 @@ get("history").then(h => {
             labels: both.map(r => slab(r.skill)),
             datasets: [{
               data: both.map(r => r.d),
-              backgroundColor: both.map(r => r.d >= 0 ? CORAL : STEEL),
-              borderRadius: 3, barPercentage: .82,
+              backgroundColor: both.map(r => r.d >= 0 ? BLUE : ORANGE),
+              borderRadius: 6, barPercentage: .62,
               meta: both
             }]
           },
@@ -2589,7 +2721,7 @@ get("history").then(h => {
       options: {
         plugins: {
           legend: { position: "bottom",
-                    labels: { boxWidth: 10, font: { size: 11 },
+                    labels: {
                               usePointStyle: true } },
           tooltip: { callbacks: { label: c =>
             `${c.raw.name}: ${c.raw.x}% of postings · ` +
@@ -2842,7 +2974,7 @@ get("history").then(h => {
             +(100 * (+c[f] || 0) / maxes[f]).toFixed(1)),
           raws: AX.map(([, f, fmt]) => fmt(+c[f] || 0)),
           borderColor: colour,
-          backgroundColor: colour + "33",
+          backgroundColor: colour + "24",
           pointBackgroundColor: colour,
           pointRadius: 3.5,
           borderWidth: 2
@@ -2853,16 +2985,16 @@ get("history").then(h => {
         const a = cities[+selA.value], b = cities[+selB.value];
         if (!a || !b) return;
 
-        const sa = series(a, CORAL), sb = series(b, STEEL);
+        const sa = series(a, BLUE), sb = series(b, ORANGE);
 
         if (chart) chart.destroy();
         chart = new Chart(el, {
           type: "radar",
           data: { labels: AX.map(x => x[0]), datasets: [sa, sb] },
           options: {
+            maintainAspectRatio: false,
             plugins: {
-              legend: { position: "bottom",
-                        labels: { boxWidth: 12, font: { size: 11 } } },
+              legend: { position: "bottom", labels: {} },
               tooltip: { callbacks: { label: c =>
                 `${c.dataset.label}: ${c.dataset.raws[c.dataIndex]}` } }
             },
@@ -2871,7 +3003,7 @@ get("history").then(h => {
                    ticks: { display: false, stepSize: 25 },
                    grid: { color: LINE },
                    angleLines: { color: LINE },
-                   pointLabels: { font: { size: 11.5 }, color: SLATE } }
+                   pointLabels: { font: { size: innerWidth > 1120 ? 18 : 13 }, color: INK } }
             }
           }
         });
@@ -2880,14 +3012,14 @@ get("history").then(h => {
           const rf = selR ? selR.value : "__all";
           tbl.innerHTML =
             `<tr><td>${rf === "__all" ? "All roles" : rlab(rf)}</td>
-               <td class="num" style="color:${CORAL}">${sa.label}</td>
-               <td class="num" style="color:${STEEL}">${sb.label}</td></tr>` +
+               <td class="num" style="color:${BLUE}">${sa.label}</td>
+               <td class="num" style="color:${ORANGE}">${sb.label}</td></tr>` +
             AX.map(([name, f, fmt]) =>
               `<tr><td>${name}</td>
                  <td class="num">${fmt(+a[f] || 0)}</td>
                  <td class="num">${fmt(+b[f] || 0)}</td></tr>`).join("") +
             (rf !== "__all" && !roleHasPct
-              ? `<tr><td colspan="3" style="color:#8A857C;font-weight:400">
+              ? `<tr><td colspan="3" class="figs-note">
                    Language and agency splits are not published per city
                    and role yet, so those axes are hidden in the role
                    view.</td></tr>`
@@ -2968,10 +3100,9 @@ get("history").then(h => {
   const NP_START = "2026-08-27";
   /* every Monday-to-Sunday week gets its own colour, rotating, keyed
      on the week itself so a week keeps its colour in every timeframe */
-  const WEEK_PAL = [STEEL, AMBER, SAGE, PLUM, TEAL, CLAY, INDIGO, OLIVE];
+  const WEEK_PAL = [BLUE, "#7D7AFF", "#2AA7BF", "#6DB6FF"];
   const weekCol = d => WEEK_PAL[weekNo(d) % WEEK_PAL.length];
-  const INK = "#2E2A24";
-
+  
   Promise.all([get("new_postings_daily"), RUNS]).then(([nd, runs]) => {
 
     /* older exports called the column "day" */
@@ -3120,16 +3251,16 @@ get("history").then(h => {
       picks.forEach((role, i) => {
         const vals = daily(role, days);
         vals.forEach((v, j) => combined[j] += v);
-        const col = role == null ? STEEL : rcol(role, i);
+        const col = role == null ? BLUE : CATS[i];
         const name = role == null ? ALL : rlab(role);
         datasets.push(single ? {
           type: "bar", label: name, data: vals, order: 2,
           backgroundColor: days.map(d =>
-            weekCol(d) + (lbOf(d) ? "59" : "E6")),
-          borderRadius: 2, barPercentage: .92, categoryPercentage: .92
+            weekCol(d) + (lbOf(d) ? "59" : "")),
+          borderRadius: 4, barPercentage: .84, categoryPercentage: .94
         } : {
           type: "bar", label: name, data: vals, order: 2,
-          backgroundColor: col + "66", borderColor: col, borderWidth: 1
+          backgroundColor: col + "59", borderRadius: 3
         });
         if (showAvg && days.length > 7)
           datasets.push({
@@ -3146,19 +3277,18 @@ get("history").then(h => {
 
       chart = new Chart(document.getElementById("npchart"), {
         data: { labels: days.map(fmtDay), datasets },
-        plugins: [NO_RUN],
+        plugins: [NO_RUN, CROSS],
         options: {
-          aspectRatio: window.innerWidth < 600 ? 1.5 : 2.7,
+          maintainAspectRatio: false,
           layout: { padding: bandPad(bands) },
           interaction: { mode: "slot", intersect: false },
           plugins: {
             noRun: { bands },
             legend: { display: !single, position: "bottom",
-                      labels: { boxWidth: 12, boxHeight: 12,
-                                padding: 14, font: { size: 13 } } },
+                      labels: {} },
             tooltip: { mode: "slot", intersect: false, position: "slot",
-                       titleFont: { size: 13 }, bodyFont: { size: 13 },
-                       footerFont: { size: 12, weight: "normal" },
+                       
+                       
                        callbacks: {
                          /* no line for a day the average has no value */
                          label: c => c.parsed.y == null ? "" :
@@ -3183,14 +3313,16 @@ get("history").then(h => {
                read as blocks */
             x: { grid: { display: true, offset: true, drawTicks: false,
                          color: c => isMonday(days[c.index])
-                           ? "#E3D9CA" : "transparent" },
+                           ? LINE : "transparent" },
                  ticks: { autoSkip: false, maxRotation: 0,
                           callback: (v, i) =>
-                            isMonday(days[i]) ? fmtDay(days[i]) : "" },
+                            isMonday(days[i]) && (innerWidth > 620 ||
+                              weekNo(days[i]) % Math.ceil(days.length / 35) === 0)
+                              ? fmtDay(days[i]) : "" },
                  title: { display: true,
                           text: "day Adzuna lists the advert · ticks mark Mondays" } },
             y: { beginAtZero: true, grid: { color: LINE },
-                 ticks: { precision: 0 },
+                 ticks: { precision: 0, maxTicksLimit: 6 },
                  title: { display: true, text: "new postings" } }
           }
         }
@@ -3241,7 +3373,8 @@ get("history").then(h => {
       });
     };
     simpleRow("npcountry",
-      [["all", "All"], ...cs.map(c => [c, String(c).toUpperCase()])],
+      [["all", "All"], ...cs.map(c =>
+        [c, (CFLAG[c] || "") + String(c).toUpperCase()])],
       v => country = v, "all");
     simpleRow("npsen",
       [["all", "All"], ...senList.map(s => [s, cap(s)])],
@@ -3296,8 +3429,8 @@ const TIP = (() => {
 })();
 
 /* Horizontal bars as plain HTML: label, bar, optional comparison tick
-   (the whole market) and the value at the bar's tip.
-   rows: [{ label, sub, v, m, color, val, tip, go }]                 */
+   (the whole market) and the value.
+   rows: [{ label, sub, icon, v, m, color, val, tip, go }]                 */
 function hbars(box, rows, o = {}) {
   if (!box) return;
   if (!rows.length) {
@@ -3310,17 +3443,16 @@ function hbars(box, rows, o = {}) {
   box.innerHTML = rows.map((r, i) => {
     const w = Math.max(.8, 100 * r.v / max);
     const t = r.m != null ? Math.min(100, 100 * r.m / max) : null;
-    const end = Math.max(w, t || 0);
     return `<div class="hb-row${r.go ? " clk" : ""}" data-i="${i}"` +
       (r.go ? ` role="button" tabindex="0"` : "") + `>` +
       `<span class="hb-lab">` +
         (o.rank ? `<i class="rk">${o.rank + i}</i>` : "") +
+        (r.icon || "") +
         `${esc(r.label)}${r.sub ? ` <small>${esc(r.sub)}</small>` : ""}</span>` +
       `<span class="hb-track">` +
         `<i class="hb-bar" style="width:${w.toFixed(2)}%;background:${r.color}"></i>` +
         (t != null ? `<i class="hb-tick" style="left:${t.toFixed(2)}%"></i>` : "") +
-        `<b class="hb-val" style="left:${end.toFixed(2)}%">${r.val}</b>` +
-      `</span></div>`;
+      `</span><b class="hb-val">${r.val}</b></div>`;
   }).join("");
   box.querySelectorAll(".hb-row").forEach(el => {
     const r = rows[+el.dataset.i];
@@ -3338,6 +3470,31 @@ const list2 = a => a.length < 2 ? a.join("")
   : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 const nf = v => Number(v).toLocaleString("en-US");
 
+
+/* a small smoothed line; nulls break it, nothing is bridged */
+function sparkPath(vals, w, h) {
+  const v = vals.filter(x => x != null);
+  if (v.length < 2) return "";
+  const lo = Math.min(...v), hi = Math.max(...v), p = 3;
+  const X = i => i * w / (vals.length - 1);
+  const Y = x => hi === lo ? h / 2 : h - p - (x - lo) / (hi - lo) * (h - 2 * p);
+  const f = n => n.toFixed(1);
+  let out = "", run = [];
+  const flush = () => {
+    run.forEach((q, i) => {
+      if (!i) { out += `M${f(q[0])},${f(q[1])}`; return; }
+      const a = run[i - 2] || run[i - 1], b = run[i - 1], c = run[i + 1] || q, t = .16;
+      out += `C${f(b[0] + (q[0] - a[0]) * t)},${f(b[1] + (q[1] - a[1]) * t)} ` +
+             `${f(q[0] - (c[0] - b[0]) * t)},${f(q[1] - (c[1] - b[1]) * t)} ` +
+             `${f(q[0])},${f(q[1])}`;
+    });
+    if (run.length === 1) out += "h.1";
+    run = [];
+  };
+  vals.forEach((x, i) => x == null ? flush() : run.push([X(i), Y(x)]));
+  flush();
+  return out;
+}
 
 /* ---------------- each role up close ----------------
    One role at a time, computed from the same POSTINGS the browser
@@ -3402,20 +3559,78 @@ function initRoleProfiles() {
     };
   }
 
-  /* chips: data roles, then AI roles, biggest first */
-  $("rp-chips").innerHTML = [["Data roles", r => !isAI(r)],
-                             ["AI roles", r => isAI(r)]].map(([lab, f]) =>
-    `<div class="rp-chiprow"><span class="lab">${lab}</span>` +
-    roles.filter(f).map(rf =>
-      `<button type="button" class="chip" data-rf="${esc(rf)}"
-               aria-pressed="false"><i style="background:${rcol(rf, 0)}"></i>` +
-      `${esc(rlab(rf))}<small>${nf(by[rf].length)}</small></button>`)
-      .join("") + `</div>`).join("");
-  $("rp-chips").addEventListener("click", e => {
-    const b = e.target.closest("button[data-rf]");
-    if (!b) return;
-    cur = b.dataset.rf;
+  /* One card per role, biggest first. A card picks the role for the
+     panel below it; its link goes straight to the postings. */
+  const rail = $("rp-chips");
+  rail.innerHTML = roles.map(rf => {
+    const x = stats(rf), name = rlab(rf);
+    return `<article class="rcard" data-rf="${esc(rf)}" data-ai="${isAI(rf)}">
+      <span class="rtag">${isAI(rf) ? "AI role" : "Data role"}</span>
+      <h3><button type="button" aria-pressed="false">${esc(name)}</button></h3>
+      <div class="rn">${nf(x.n)}</div>
+      <p class="rsub">${pct1(100 * x.n / N)} of all · #${rank[rf]} of ` +
+        `${roles.length} roles</p>
+      <svg class="rspark" viewBox="0 0 284 64" aria-hidden="true"></svg>
+      <dl><div><dt>Employers</dt><dd>${nf(x.emp)}</dd></div>
+        <div><dt>Median days online</dt><dd>${x.med == null ? "–" : x.med}</dd></div>
+        <div><dt>In English</dt><dd>${pct1(x.en)}</dd></div></dl>
+      <button type="button" class="rgo">See all ${nf(x.n)} ${esc(name)}
+        postings&nbsp;↑</button></article>`;
+  }).join("");
+  const cards = [...rail.children];
+  rail.addEventListener("click", e => {
+    const c = e.target.closest(".rcard");
+    if (!c) return;
+    if (e.target.closest(".rgo")) { openPostings({ family: c.dataset.rf }); return; }
+    cur = c.dataset.rf;
     draw();
+  });
+
+  /* each card's line: the role's daily count, empty where no run wrote one */
+  Promise.all([get("history"), RUNS]).then(([h, runs]) => {
+    if (!Array.isArray(h) || !runs) return;
+    const days = dayList("2026-08-08", runs.last), at = {};
+    h.forEach(r => {
+      if (r.metric === "role_count")
+        (at[r.dimension] = at[r.dimension] || {})[iso(r.snapshot_date)] = r.value;
+    });
+    cards.forEach(c => {
+      const d = sparkPath(days.map(k => (at[c.dataset.rf] || {})[k] ?? null),
+                          284, 64);
+      c.querySelector("svg").innerHTML = d ? `<path d="${d}"/>` : "";
+    });
+  });
+
+  /* arrows and the three groups */
+  const CARD = 364;   /* card plus gap */
+  const step = dir => rail.scrollBy({
+    left: dir * Math.max(CARD, Math.floor((rail.clientWidth - 200) / CARD) * CARD),
+    behavior: CALM ? "auto" : "smooth" });
+  $("rp-prev").addEventListener("click", () => step(-1));
+  $("rp-next").addEventListener("click", () => step(1));
+  const ends = () => {
+    $("rp-prev").disabled = rail.scrollLeft < 8;
+    $("rp-next").disabled =
+      rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8;
+  };
+  rail.addEventListener("scroll", ends, { passive: true });
+  addEventListener("resize", ends);
+  const group = $("rp-group");
+  group.innerHTML = [["", "All roles"], ["false", "Data roles"],
+                     ["true", "AI roles"]].map(([v, l]) =>
+    `<button type="button" data-g="${v}" aria-pressed="${!v}">${l}</button>`)
+    .join("");
+  group.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    group.querySelectorAll("button").forEach(x =>
+      x.setAttribute("aria-pressed", String(x === b)));
+    const inG = c => !b.dataset.g || c.dataset.ai === b.dataset.g;
+    cards.forEach(c => c.hidden = !inG(c));
+    rail.scrollTo({ left: 0 });
+    const now = cards.find(c => c.dataset.rf === cur);
+    if (now && now.hidden) { cur = cards.find(inG).dataset.rf; draw(); }
+    ends();
   });
   $("rp-posts").addEventListener("click", () => openPostings({ family: cur }));
 
@@ -3428,10 +3643,12 @@ function initRoleProfiles() {
   function draw() {
     const x = stats(cur), col = rcol(cur, 0), name = rlab(cur);
     const ai = isAI(cur);
-    $("rp-chips").querySelectorAll("button").forEach(b =>
-      b.setAttribute("aria-pressed", String(b.dataset.rf === cur)));
+    cards.forEach(c => {
+      const on = c.dataset.rf === cur;
+      c.classList.toggle("on", on);
+      c.querySelector("h3 button").setAttribute("aria-pressed", String(on));
+    });
     $("rp-tag").textContent = ai ? "AI role" : "Data role";
-    $("rp-tag").style.background = ai ? CORAL : STEEL;
     $("rp-name").textContent = name;
     $("rp-posts").textContent = `See all ${nf(x.n)} ${name} postings ↑`;
 
@@ -3475,11 +3692,12 @@ function initRoleProfiles() {
     hbars($("rp-ctry"), CORDER.map(c => {
       const v = x.cty[c] || 0, p = 100 * v / x.n;
       return {
-        label: CNAME[c], v: p, m: mCty[c], color: col, val: pct1(p),
+        label: CNAME[c], icon: CFLAG[c], v: p, m: mCty[c], color: col,
+        val: pct1(p),
         tip: `<b>${CNAME[c]}</b><em>${pct1(p)}</em> of ${esc(name)} ` +
              `postings (${nf(v)})<br>All postings: ${pct1(mCty[c])}`
       };
-    }), { lw: 84, max: 100 });
+    }), { lw: 118, max: 100 });
 
     /* seniority vs the market */
     sec.querySelectorAll(".rp-sw").forEach(e => e.style.background = col);
@@ -3489,13 +3707,13 @@ function initRoleProfiles() {
       tip: `<b>${SENL[s]}</b><em>${pct1(100 * x.sen[i] / x.n)}</em> of ` +
            `${esc(name)} postings (${nf(x.sen[i])})<br>` +
            `All postings: ${pct1(mSen[i])}`
-    })), { lw: 84, max: 100 });
+    })), { lw: 118, max: 100 });
 
     /* skills vs the market */
     hbars($("rp-skills"), x.skills.slice(0, 8).map(([k, v]) => {
       const p = 100 * v / x.n, m = 100 * (mSk[k] || 0) / N;
       return {
-        label: slab(k), v: p, m, color: GENAI.has(k) ? CORAL : STEEL,
+        label: slab(k), v: p, m, color: GENAI.has(k) ? INDIGO : BLUE,
         val: pct1(p),
         tip: `<b>${esc(slab(k))}</b><em>${pct1(p)}</em> of ${esc(name)} ` +
              `postings (${nf(v)})<br>All postings: ${pct1(m)}` +
@@ -3509,6 +3727,7 @@ function initRoleProfiles() {
 
   sec.hidden = false;
   draw();
+  ends();
   /* the GenAI set may grow once skill_demand.json is in */
   get("skill_demand").then(sd => {
     (sd || []).forEach(r => { if (r.skill_category === "genai") GENAI.add(r.skill); });
@@ -3533,7 +3752,7 @@ get("skill_demand").then(sd => {
   const max = Math.max(...top.map(r => r.pct_postings)) * 1.04;
   const rows = top.map(r => ({
     label: slab(r.skill), v: r.pct_postings,
-    color: isG(r) ? CORAL : STEEL, val: r.pct_postings.toFixed(1) + "%",
+    color: isG(r) ? BLUE : BLUE, val: r.pct_postings.toFixed(1) + "%",
     tip: `<b>${esc(slab(r.skill))}</b><em>${r.pct_postings}%</em> of ` +
          `postings (${nf(r.n_postings)})` +
          (isG(r) ? "<br>Generative-AI skill" : "")
@@ -3600,18 +3819,17 @@ get("history").then(h => {
     const up = rows.filter(r => r.d > 0).sort((x, y) => y.d - x.d).slice(0, 10);
     const down = rows.filter(r => r.d < 0).sort((x, y) => x.d - y.d).slice(0, 10);
 
-    /* bars use at most ~75% of the track, leaving room for the label */
-    const max = Math.max(...up.concat(down).map(r => Math.abs(r.d)), .1) / .75;
+        const max = Math.max(...up.concat(down).map(r => Math.abs(r.d)), .1);
     const when = `${fRange(earlier[0], earlier[6])} → ${fRange(recent[0], last)}`;
     const row = (r, col) => ({
       label: slab(r.k), v: Math.abs(r.d), color: col, val: pts(r.d),
       tip: `<b>${esc(slab(r.k))}</b>${pct1(r.a)} → <em>${pct1(r.b)}</em> ` +
            `of postings<br>${pts(r.d)} · ${when}`
     });
-    hbars(document.getElementById("movers-up"), up.map(r => row(r, MOSS)),
-          { lw: 150, max, empty: "No skill gained ground." });
-    hbars(document.getElementById("movers-down"), down.map(r => row(r, DEEP)),
-          { lw: 150, max, empty: "No skill lost ground." });
+    hbars(document.getElementById("movers-up"), up.map(r => row(r, BLUE)),
+          { lw: 168, max, empty: "No skill gained ground." });
+    hbars(document.getElementById("movers-down"), down.map(r => row(r, ORANGE)),
+          { lw: 168, max, empty: "No skill lost ground." });
     document.getElementById("movers-stamp").textContent =
       `${fRange(earlier[0], earlier[6])}  vs  ${fRange(recent[0], last)}`;
   }
@@ -3781,7 +3999,7 @@ get("history").then(h => {
   const runs = [...runSet].sort();
   if (runs.length < 2 || !Object.keys(by).length) return;
   const lastRun = runs[runs.length - 1];
-  const days = dayList(runs[0], lastRun);
+  const allDays = dayList(runs[0], lastRun);
   const latest = k => by[k][lastRun] ?? 0;
   const skills = Object.keys(by).sort((a, b) => latest(b) - latest(a));
 
@@ -3790,7 +4008,13 @@ get("history").then(h => {
   sel.forEach((k, i) => colOf[k] = CATS[i]);
   const freeCol = () => CATS.find(c => !sel.some(k => colOf[k] === c)) || CATS[0];
 
+  /* timeframe: the last n days, or 0 for everything */
+  const SPANS = [[7, "1 week"], [30, "1 month"], [60, "2 months"],
+                 [90, "3 months"], [0, "All"]].filter(r => r[0] < allDays.length);
+  let span = 0;
+
   const buckets = () => {
+    const days = span ? allDays.slice(-span) : allDays;
     if (gran === "day") return days.map(d => [d, runSet.has(d) ? [d] : []]);
     const m = new Map();
     days.forEach(d => {
@@ -3830,7 +4054,7 @@ get("history").then(h => {
       });
       return {
         label: slab(k), data, borderColor: col, backgroundColor: col,
-        tension: .3, borderWidth: 2.2, fill: false, spanGaps: false,
+        tension: .3, borderWidth: 2.5, fill: false, spanGaps: false,
         pointRadius: c => {
           if (gran === "week") return 3;
           const d = c.dataset.data, i = c.dataIndex;
@@ -3843,20 +4067,19 @@ get("history").then(h => {
     chart = new Chart(cv, {
       type: "line",
       data: { labels: keys, datasets },
-      plugins: [NO_RUN],
+      plugins: [NO_RUN, CROSS],
       options: {
-        aspectRatio: window.innerWidth < 600 ? 1.4 : 2.6,
+        maintainAspectRatio: false,
         layout: { padding: bandPad(bands) },
         interaction: { mode: "slot", intersect: false },
         plugins: {
           noRun: { bands },
           legend: { display: sel.length > 0, position: "bottom",
-                    labels: { boxWidth: 12, boxHeight: 12, padding: 14,
-                              font: { size: 13 } } },
+                    labels: {} },
           tooltip: {
             mode: "slot", intersect: false, position: "slot",
             itemSort: (a, b) => (b.parsed.y ?? -1) - (a.parsed.y ?? -1),
-            titleFont: { size: 13 }, bodyFont: { size: 13 },
+            
             callbacks: {
               title: it => it.length ? (gran === "week"
                 ? "Week of " + fDay(keys[it[0].dataIndex])
@@ -3871,20 +4094,23 @@ get("history").then(h => {
           }
         },
         scales: {
-          x: { grid: { color: c => gran === "week" ||
-                         [1, 15].includes(+String(keys[c.index] || "").slice(8, 10))
-                         ? LINE : "transparent" },
+          x: { grid: { display: false },
                ticks: { autoSkip: gran === "week", maxRotation: 0,
                         callback: (v, i) => {
                           const k = keys[i];
                           if (gran === "week") return fDay(k);
                           const dd = +k.slice(8, 10);
-                          return dd === 1 || dd === 15 ? fDay(k) : "";
+                          if (keys.length <= 10) return fDay(k);
+                          if (keys.length <= 62) return isMonday(k) &&
+                            (innerWidth > 620 || keys.length <= 31 ||
+                             weekNo(k) % 2 === 0) ? fDay(k) : "";
+                          return dd === 1 || (dd === 15 && innerWidth > 620)
+                            ? fDay(k) : "";
                         } },
                title: { display: true, text: gran === "week"
                  ? "week (Monday to Sunday)" : "snapshot date" } },
           y: { beginAtZero: true, grid: { color: LINE },
-               ticks: { callback: v => v + "%" },
+               ticks: { maxTicksLimit: 6, callback: v => v + "%" },
                title: { display: true, text: "% of postings mentioning it" } }
         }
       }
@@ -3922,7 +4148,216 @@ get("history").then(h => {
     draw();
   });
 
+  const rangeEl = document.getElementById("skrange");
+  rangeEl.innerHTML = SPANS.map(([v, l]) =>
+    `<button type="button" data-v="${v}" aria-pressed="${v === span}">` +
+    `${l}</button>`).join("");
+  rangeEl.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b || +b.dataset.v === span) return;
+    span = +b.dataset.v;
+    rangeEl.querySelectorAll("button").forEach(x =>
+      x.setAttribute("aria-pressed", String(x === b)));
+    draw();
+  });
+
   sec.hidden = false;
   chips();
   draw();
 });
+
+
+/* ===================================================== */
+/* ===== Page behaviour: menus, header map, nav    ===== */
+/* ===================================================== */
+
+/* Long role pickers fold into one button that opens a menu. The
+   picker itself moves into the menu untouched, so the code that fills
+   and reads it does not know the difference. data-multi keeps the
+   menu open, for pickers that take more than one. */
+(function () {
+  let open = null;
+  const close = () => {
+    if (!open) return;
+    open.panel.hidden = true;
+    open.btn.setAttribute("aria-expanded", "false");
+    open = null;
+  };
+  document.querySelectorAll(".pick").forEach((pick, n) => {
+    const box = document.createElement("div");
+    box.className = "menu";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "menu-btn";
+    const panel = document.createElement("div");
+    panel.className = "menu-panel";
+    panel.id = "menu-" + n;
+    panel.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-controls", panel.id);
+    pick.before(box);
+    panel.append(pick);
+    box.append(btn, panel);
+
+    const multi = pick.hasAttribute("data-multi");
+    const label = () => btn.textContent =
+      [...pick.querySelectorAll('button[aria-pressed="true"]')]
+        .map(b => b.firstChild.textContent.trim()).join(", ") || "All roles";
+    new MutationObserver(label).observe(pick, { childList: true,
+      subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
+    label();
+
+    btn.addEventListener("click", () => {
+      const was = open && open.btn === btn;
+      close();
+      if (was) return;
+      panel.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      open = { btn, panel, box };
+      panel.classList.toggle("right",
+        box.getBoundingClientRect().right + 220 > innerWidth);
+    });
+    pick.addEventListener("click", e => {
+      if (!multi && e.target.closest("button")) { close(); btn.focus(); }
+    });
+    box.addEventListener("keydown", e => {
+      if (e.key === "Escape") { close(); btn.focus(); return; }
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp" || panel.hidden) return;
+      e.preventDefault();
+      const all = [...pick.querySelectorAll("button")];
+      const i = all.indexOf(document.activeElement);
+      all[(i + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length]
+        .focus();
+    });
+  });
+  document.addEventListener("click", e => {
+    if (open && !open.box.contains(e.target)) close();
+  });
+})();
+
+/* The map in the header is the same file as before. Once it is inlined
+   its countries react, and a click opens that country in the overview. */
+(function () {
+  const box = document.getElementById("heromap");
+  if (!box) return;
+  fetch("assets/dach.svg").then(r => r.ok ? r.text() : "").then(t => {
+    const svg = new DOMParser().parseFromString(t, "image/svg+xml")
+                               .documentElement;
+    if (svg.nodeName !== "svg") return;
+    const img = box.querySelector("img");
+    svg.setAttribute("class", "hdmark");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", img ? img.alt : "");
+    [...svg.querySelectorAll("path")].forEach((p, i) => {
+      const c = CORDER[i];
+      if (!c) return;
+      p.classList.add("land");
+      p.addEventListener("click", () => {
+        document.getElementById("geo")
+          .scrollIntoView({ behavior: CALM ? "auto" : "smooth" });
+      });
+      TIP.bind(p, () => `<b>${CNAME[c]}</b>`);
+    });
+    if (img) img.replaceWith(svg); else box.append(svg);
+  }).catch(() => {});
+})();
+
+/* nav: mark the section being read */
+(function () {
+  const links = [...document.querySelectorAll(".navlinks a")];
+  const targets = links.map(a => document.querySelector(a.getAttribute("href")));
+  let tick = false;
+  function mark() {
+    tick = false;
+    const line = innerHeight * .35;
+    let on = -1;
+    targets.forEach((t, i) => {
+      if (t && !t.hidden && t.getBoundingClientRect().top < line) on = i;
+    });
+    links.forEach((a, i) => {
+      if (i === on) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+    document.querySelector(".topnav")
+            .classList.toggle("stuck", scrollY > 8);
+  }
+  addEventListener("scroll", () => {
+    if (!tick) { tick = true; requestAnimationFrame(mark); }
+  }, { passive: true });
+  mark();
+})();
+
+/* Sections ease in the first time they are reached. Nothing is hidden
+   without script, without IntersectionObserver or with Reduce Motion. */
+(function () {
+  if (CALM || !("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("in");
+    io.unobserve(e.target);
+  }), { rootMargin: "0px 0px -12% 0px" });
+  document.querySelectorAll("main .band > .inner, main .rail").forEach(x => {
+    if (x.getBoundingClientRect().top < innerHeight && x.offsetParent) return;
+    x.classList.add("ease");
+    io.observe(x);
+  });
+})();
+
+/* Desktop: sections lock in place. When the wheel or trackpad comes to
+   rest between two sections, the page moves on in the direction of the
+   scroll. A section taller than the window scrolls freely and stops at
+   its end first, so nothing gets skipped. */
+(function () {
+  const wide = matchMedia("(min-width:1121px)");
+  if (CALM) return;
+  let rest = scrollY;              /* where the page last stood still */
+  let turn = 0, timer = null, quiet = null;
+
+  function stops() {
+    const nav = document.querySelector(".topnav").getBoundingClientRect().height;
+    const H = innerHeight - nav, max = document.documentElement.scrollHeight -
+              innerHeight;
+    const q = x => document.querySelector(x);
+    const blocks = [[q(".hero"), q("#overview")]];
+    document.querySelectorAll("main > .band").forEach(s => {
+      if (!s.hidden && s.id !== "overview" && s.id !== "limitations")
+        blocks.push([s, s]);
+    });
+    blocks.push([q("#limitations"), q("footer")]);
+    return blocks.map(([a, b], i) => {
+      const top = i ? a.getBoundingClientRect().top + scrollY - nav : 0;
+      const end = b.getBoundingClientRect().bottom + scrollY - nav - H;
+      const s = Math.min(max, Math.round(top));
+      return { s, e: end - s < 40 ? s : Math.min(max, Math.round(end)) };
+    });
+  }
+
+  function settle() {
+    timer = null;
+    const y0 = rest, y = scrollY, down = turn > 0;
+    turn = 0;
+    rest = y;
+    if (!wide.matches) return;
+    const b = stops();
+    for (let i = 0; i < b.length - 1; i++) {
+      const e = b[i].e, s = b[i + 1].s;
+      if (y <= e + 1 || y >= s - 1) continue;      /* not in between */
+      rest = down ? (y0 < e - 2 ? e : s) : (y0 > s + 2 ? s : e);
+      scrollTo({ top: rest, behavior: "smooth" });
+      return;
+    }
+  }
+
+  addEventListener("wheel", e => {
+    if (!wide.matches || e.ctrlKey ||
+        Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    turn += e.deltaY;
+    clearTimeout(timer);
+    timer = setTimeout(settle, 130);
+  }, { passive: true });
+  /* links, keys and the scrollbar move the resting place too */
+  addEventListener("scroll", () => {
+    clearTimeout(quiet);
+    quiet = setTimeout(() => { if (timer == null) rest = scrollY; }, 200);
+  }, { passive: true });
+})();
